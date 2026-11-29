@@ -13,6 +13,8 @@ after its first run.
 | --- | --- |
 | `deck.js` | The engine and the Markdown slide parser |
 | `deck.css` | Styles, all prefixed `dk-`. The look is the one of `workshops/cook-a-game` (same tokens, pill buttons, cards, dark teal stage with yellow accents, light and dark page themes). Tokens such as `--ink`, `--stage` and `--stage-hi` can be overridden on `:root` by an item |
+| `widgets.js` | Interactive pieces for JS slides. `DeckWidgets.dealer(box, ctx, opts)` deals cards to table 1, 2, 3 ...; the projector window follows the presenter window. Load it after `deck.js` |
+| `modalities.js` | The seven non-traditional interface kinds (watches, special devices, VR and AR, voice, gesture, tangible, ambient) as `window.UXModalities`, shared by the BI-MVT lecture and the redesign lab |
 | `fonts/` | Bricolage Grotesque and Source Sans 3, loaded by `deck.css` |
 | `example/` | A bilingual Markdown lecture, a JS workshop deck and a reusable exercise module |
 

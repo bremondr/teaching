@@ -14,6 +14,11 @@
       "code": "NI-ESC",
       "title": "Design Project",
       "description": "An experimental project course on designing games for real customers, run with the Faculty of Architecture. Its material is not published yet."
+    },
+    {
+      "code": "BI-MVT",
+      "title": "User interfaces and UX",
+      "description": "A FIT ČVUT bachelor course. The UX session has an interactive lecture and a hands-on practice, each up to 90 minutes."
     }
   ],
   "tags": [
@@ -79,6 +84,29 @@
     }
   ],
   "topics": [
+    {
+      "title": "BI-MVT: UX beyond the screen",
+      "type": "lecture",
+      "category": "UX",
+      "course": "BI-MVT",
+      "tags": ["ux", "design-process", "prototyping", "creative-tech"],
+      "languages": ["en", "cs"],
+      "level": "Intro",
+      "status": "First version, Nov 2026",
+      "description": "Interactive 90-minute lecture on UX, the design process and interfaces without a screen. Short talks alternate with table tasks, a six-step design speed-run in pairs and a demo round with voice, gesture, VR and other interface kinds. Bilingual slides with presenter view and timers.",
+      "resources": [
+        {
+          "label": "Open the slides",
+          "href": "./lectures/ux-beyond-the-screen/",
+          "available": true
+        },
+        {
+          "label": "README",
+          "href": "./lectures/ux-beyond-the-screen/README.md",
+          "available": true
+        }
+      ]
+    },
     {
       "title": "NI-PSD: Usability testing",
       "type": "lecture",
