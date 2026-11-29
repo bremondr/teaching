@@ -85,6 +85,29 @@
   ],
   "topics": [
     {
+      "title": "BI-MVT: Redesign lab",
+      "type": "workshop",
+      "category": "UX",
+      "course": "BI-MVT",
+      "tags": ["ux", "design-process", "prototyping", "creative-tech"],
+      "languages": ["en", "cs"],
+      "level": "Intro",
+      "status": "First version, Nov 2026",
+      "description": "90-minute practice in two rounds. Teams of five redesign a real campus or everyday thing for an interface that is not a screen (voice, gesture, tangible, VR, watch and more), test it silently with strangers, then rebuild it for a second kind. Bilingual facilitation deck with timers and card dealer, plus a small print kit.",
+      "resources": [
+        {
+          "label": "Open the facilitation deck",
+          "href": "./workshops/redesign-lab/",
+          "available": true
+        },
+        {
+          "label": "README",
+          "href": "./workshops/redesign-lab/README.md",
+          "available": true
+        }
+      ]
+    },
+    {
       "title": "BI-MVT: UX beyond the screen",
       "type": "lecture",
       "category": "UX",

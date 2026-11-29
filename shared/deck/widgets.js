@@ -9,21 +9,29 @@
   function pick(v, lang) { return v && typeof v === "object" ? (v[lang] || v.en || "") : (v || ""); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
+  // Deal state is kept in localStorage (same browser, any window of the site) for 12 hours, so a reload keeps the deal
+  // and another slide can read it. Older state counts as empty.
+  var KEEP_MS = 12 * 3600 * 1000;
+  function readDeal(key) {
+    try { var v = JSON.parse(localStorage.getItem(key) || "null"); if (v && v.t && Date.now() - v.t < KEEP_MS && v.dealt && v.pile) return v; } catch (e) {}
+    return null;
+  }
+
   /* dealer: deal cards one by one, none twice, to table 1, 2, 3 ...
    * opts.cards   [{ id, title:{en,cs}, text:{en,cs}, mark }]   (mark = a short symbol or emoji)
    * opts.heading {en,cs}   opts.hint {en,cs}
    * opts.who     {en,cs}   word for the receiver, default "Table" / "Stůl"
-   * opts.key     storage key part, so a reload keeps the deal (sessionStorage, this tab only) */
+   * opts.key     storage key part, so a reload keeps the deal and passOn can read it */
   function dealer(box, ctx, opts) {
     var lang = ctx.lang === "cs" ? "cs" : "en", cards = opts.cards, key = "dk-deal:" + (opts.key || "x");
     var who = opts.who ? pick(opts.who, lang) : (lang === "cs" ? "Stůl" : "Table");
     var dealt = [], pile = shuffle(cards.map(function (c, i) { return i; }));
-    if (!ctx.preview) { try { var s = JSON.parse(sessionStorage.getItem(key) || "null"); if (s && s.dealt && s.pile) { dealt = s.dealt; pile = s.pile; } } catch (e) {} }
+    if (!ctx.preview) { var saved = readDeal(key); if (saved) { dealt = saved.dealt; pile = saved.pile; } }
     var bc = null, isSlide = ctx.mode === "slide";
     if (!ctx.preview) { try { bc = new BroadcastChannel(key); } catch (e) {} }   // the projector window follows the presenter window
     function save() {
       if (ctx.preview) return;
-      try { sessionStorage.setItem(key, JSON.stringify({ dealt: dealt, pile: pile })); } catch (e) {}
+      try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), dealt: dealt, pile: pile })); } catch (e) {}
       if (bc) try { bc.postMessage({ dealt: dealt, pile: pile }); } catch (e) {}
     }
     if (opts.heading) box.appendChild(el("h2", "", pick(opts.heading, lang)));
@@ -68,5 +76,25 @@
     return function () { if (bc) bc.close(); };
   }
 
-  window.DeckWidgets = { dealer: dealer, shuffle: shuffle, pick: pick };
+  /* passOn: round two. Table i takes the card that table i-1 was dealt (table 1 takes the last one), so every table
+   * gets a second kind that is not its own. Reads the deal made by dealer() with the same opts.key.
+   * opts.cards, opts.heading, opts.who as for dealer; opts.hint is shown while fewer than two tables are dealt. */
+  function passOn(box, ctx, opts) {
+    var lang = ctx.lang === "cs" ? "cs" : "en", cards = opts.cards;
+    var who = opts.who ? pick(opts.who, lang) : (lang === "cs" ? "Stůl" : "Table");
+    var saved = readDeal("dk-deal:" + (opts.key || "x")), dealt = saved ? saved.dealt : [];
+    if (opts.heading) box.appendChild(el("h2", "", pick(opts.heading, lang)));
+    if (dealt.length < 2) { box.appendChild(el("p", "", pick(opts.hint, lang))); return; }
+    var u = el("ul", ""); u.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;margin-top:10px";
+    dealt.forEach(function (ci, i) {
+      var from = dealt[(i + dealt.length - 1) % dealt.length], c = cards[from], li = el("li", "");
+      li.style.fontSize = "30px";
+      var b = el("b", "", who + " " + (i + 1) + ": "); li.appendChild(b);
+      li.appendChild(document.createTextNode((c.mark ? c.mark + " " : "") + pick(c.title, lang)));
+      u.appendChild(li);
+    });
+    box.appendChild(u);
+  }
+
+  window.DeckWidgets = { dealer: dealer, passOn: passOn, shuffle: shuffle, pick: pick };
 })();

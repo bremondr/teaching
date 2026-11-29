@@ -17,7 +17,7 @@ open_label: Open the slides
 The lecture half of the UX session in BI-MVT (FIT ČVUT), built to be interactive: no talk block is
 longer than about eight minutes, and about every ten minutes the room does something. It covers what
 UX is, a six-step design process the students run themselves in 25 minutes, and interfaces that are not
-a classic screen. It is followed by the practice, `workshops/redesign-lab` (to be added).
+a classic screen. It is followed by the practice, [`workshops/redesign-lab`](../../workshops/redesign-lab/).
 
 Slot: 90 minutes, about 30 students at tables. Language of the materials: English and Czech
 in the same deck (switch with `L`).
@@ -78,4 +78,4 @@ All content is in `content.js`; `L(en, cs)` keeps the two languages of a line to
 - The Czech text has not been read by another Czech speaker.
 - The seven interface kinds use emoji, which look different on different systems.
 - Expert definitions are paraphrased, not quoted.
-- The practice (`workshops/redesign-lab`) is the next step; the lecture ends by pointing to it.
+- The practice is [`workshops/redesign-lab`](../../workshops/redesign-lab/); the lecture ends by pointing to it.
