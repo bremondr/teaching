@@ -231,7 +231,7 @@
       row.style.marginTop = "0"; var bShow = el("button", "", T.show), bEnter = el("button", "", T.enter), bClose = el("button", "", T.close);
       [bShow, bEnter, bClose].forEach(function (x) { x.type = "button"; row.appendChild(x); });
       pnl.appendChild(row); pnl.appendChild(out); wrap.appendChild(pnl);
-      var base = new URL("board.html", scriptBase()).href;
+      var base; try { base = new URL("board.html", window.DECK_BOARD_PAGE || scriptBase()).href; } catch (e) { base = "board.html"; }   // DECK_BOARD_PAGE: set by a copy of the deck that is not served next to board.html
       function area(readonly, id) { var t = el("textarea"); t.readOnly = !!readonly; t.id = id; t.spellcheck = false; return t; }
       function btn(txt, id) { var x = el("button", "", txt); x.type = "button"; if (id) x.id = id; return x; }
       function copyBtn(t) { var c = btn(T.copy); c.addEventListener("click", function () { t.select(); try { navigator.clipboard.writeText(t.value).catch(function () { document.execCommand("copy"); }); } catch (e) { try { document.execCommand("copy"); } catch (e2) {} } }); return c; }
