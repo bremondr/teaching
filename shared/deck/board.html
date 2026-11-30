@@ -41,6 +41,7 @@
       cleanup = DeckBoard.mount(box, { lang: lang }, { key: sel.value, pairFirst: true, join: jm && first ? jm[1] : null }); first = false;
       fit(); setTimeout(fit, 300);
     }
+    DeckBoard.onShow(function (k) { if (KEYS.indexOf(k) < 0) { KEYS.push(k); var o = document.createElement("option"); o.value = k; o.textContent = k; sel.appendChild(o); } if (sel.value !== k) { sel.value = k; show(); } });   // follows the slide computer
     sel.addEventListener("change", show); window.addEventListener("resize", fit); show();
   })();
 </script>

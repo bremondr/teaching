@@ -1,7 +1,9 @@
 /* A whiteboard for a slide: pen, sticky notes, undo, clear. No server.
  *
  *   DeckBoard.mount(box, ctx, { key, heading:{en,cs}, seed:[{text,c,x,y}], seedCols, small })     inside a slide's render(box, ctx)
+ *   DeckBoard.mount(box, ctx, { pairOnly:true })                                      the pairing panel alone, for a slide at the start
  *   DeckBoard.mount(box, { lang, mode:"page" }, { key })                           on a page of its own (board.html)
+ * A paired computer follows the board that is on show (the slide computer announces it), so pairing is done once.
  *
  * Windows of the same computer (presenter view, projector window) follow each other through a BroadcastChannel.
  * Another computer joins by a pairing code: the slide computer shows a code, the other computer enters it and shows an
@@ -21,7 +23,8 @@
   function colorOf(c) { return { ink: cssVar("stage-fg", "#f2f8f9"), hi: cssVar("stage-hi", "#ffd166"), bad: cssVar("stage-bad", "#ff8a80"), dim: cssVar("stage-dim", "#9fc2c8") }[c] || "#fff"; }
 
   /* ---------- the store: one log of operations per board key, shared by every mounted board, window and peer ---------- */
-  var boards = {}, peers = [], statusFns = [];
+  var boards = {}, peers = [], statusFns = [], showFns = [], lastKey = null;
+  function announce(key) { lastKey = key; peers.forEach(function (p) { if (p.ch && p.ch.readyState === "open") try { p.ch.send(JSON.stringify({ k: "show", key: key })); } catch (e) {} }); }
   function board(key) {
     if (boards[key]) return boards[key];
     var b = { key: key, ops: [], seen: {}, strokes: [], notes: {}, subs: [], bc: null, saveT: null };
@@ -97,10 +100,11 @@
     ch.onopen = function () {
       if (peers.indexOf(p) < 0) peers.push(p);
       Object.keys(boards).forEach(function (k) { try { ch.send(JSON.stringify({ key: k, k: "state", ops: boards[k].ops })); } catch (e) {} });
+      if (lastKey) try { ch.send(JSON.stringify({ k: "show", key: lastKey })); } catch (e) {}
       tellStatus();
     };
     ch.onclose = function () { peers = peers.filter(function (x) { return x !== p; }); tellStatus(); };
-    ch.onmessage = function (m) { try { var d = JSON.parse(m.data); receive(board(d.key), d, p); } catch (e) {} };
+    ch.onmessage = function (m) { try { var d = JSON.parse(m.data); if (d.k === "show") { showFns.forEach(function (f) { f(d.key); }); return; } receive(board(d.key), d, p); } catch (e) {} };
   }
   function makeOffer() {
     var p = newPeer(); wireChannel(p, p.pc.createDataChannel("board"));
@@ -143,7 +147,8 @@
     var T = lang === "cs" ? { pen: "Pero", note: "Papírek", move: "Přesun", undo: "Zpět", clear: "Smazat vše", sure: "Opravdu?", pair: "Spárovat další počítač", show: "Ukázat kód", enter: "Zadat kód", copy: "Kopírovat", close: "Zavřít", connected: "Připojeno počítačů", none: "Žádný další počítač", ph: "Napište…", scan: "Skenovat kamerou", cancel: "Zrušit", nocam: "Kamera není k dispozici. Vložte kód ručně." }
                                 : { pen: "Pen", note: "Note", move: "Move", undo: "Undo", clear: "Clear all", sure: "Sure?", pair: "Pair another computer", show: "Show a code", enter: "Enter a code", copy: "Copy", close: "Close", connected: "Computers connected", none: "No other computer", ph: "Type…", scan: "Scan with camera", cancel: "Cancel", nocam: "No camera is available. Enter the code by hand." };
     if (opts.heading) box.appendChild(el("h2", "", pick(opts.heading, lang)));
-    var wrap = el("div", "dkb"); wrap.id = "board-" + key;
+    var wrap = el("div", "dkb"); wrap.id = "board-" + (opts.pairOnly ? "pair" : key);
+    if (!preview && !opts.pairOnly) announce(key);
     var cv = el("canvas"); var notesLayer = el("div", "dkb-notes");
     wrap.appendChild(cv); wrap.appendChild(notesLayer); box.appendChild(wrap);
     if (opts.small) wrap.classList.add("dkb-small");
@@ -295,11 +300,13 @@
         go.addEventListener("click", function () { answerFor(a.value); });
         sc.addEventListener("click", function () { scan(function (txt) { a.value = txt; answerFor(txt); }); });
       });
+      if (opts.pairOnly) { bClose.remove(); }
       if (join) { bEnter.click(); var oa = out.querySelector("#bd-offer"); if (oa) { oa.value = join; answerFor(join); } }
       else if (opts.pairFirst) bEnter.click(); else bShow.click();
     }
     function scriptBase() { var s = document.querySelector('script[src*="board.js"]'); return s ? s.src : location.href; }
 
+    if (opts.pairOnly) { cv.style.display = "none"; if (!preview) { tools.remove(); openPair(opts.join); } return function () { statusFns = statusFns.filter(function (f) { return f !== status; }); }; }
     b.subs.push(redraw); paintTools(); redraw();
     var ro = window.ResizeObserver ? new ResizeObserver(function () { redraw(); }) : null; if (ro) ro.observe(wrap);
     window.addEventListener("resize", redraw);
@@ -307,5 +314,5 @@
     return function () { b.subs = b.subs.filter(function (f) { return f !== redraw; }); statusFns = statusFns.filter(function (f) { return f !== status; }); if (ro) ro.disconnect(); window.removeEventListener("resize", redraw); };
   }
 
-  window.DeckBoard = { mount: mount, _store: boards, _peers: function () { return peers; } };
+  window.DeckBoard = { mount: mount, onShow: function (f) { showFns.push(f); }, _store: boards, _peers: function () { return peers; } };
 })();
