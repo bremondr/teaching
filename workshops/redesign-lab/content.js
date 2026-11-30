@@ -16,6 +16,19 @@
   function step(en, cs, enList, csList, sec) { return { en: cols("<h2>" + en + "</h2>" + ul(enList), timer(sec)), cs: cols("<h2>" + cs + "</h2>" + ul(csList), timer(sec)) }; }
   var K = { start: L("Start", "Začátek"), r1: L("Round 1", "1. kolo"), r2: L("Round 2", "2. kolo"), end: L("Wrap-up", "Závěr") };
 
+  // The blocks of the practice, for the dot vote on the "feedback" slide.
+  var FEEDBACK_ITEMS = [
+    { id: "p1", min: 6, label: L("Your client and the brief", "Váš klient a zadání") },
+    { id: "p2", min: 11, label: L("Understand: questions, interview, sentence", "Pochopit: otázky, rozhovor, věta") },
+    { id: "p3", min: 7, label: L("Sketching", "Skicování") },
+    { id: "p4", min: 14, label: L("Build round 1 and the card", "Stavba 1. kola a karta") },
+    { id: "p5", min: 10, label: L("Test 1: silent hosts", "Test 1: tiší hostitelé") },
+    { id: "p6", min: 5, label: L("Analysis of the test notes", "Analýza poznámek z testování") },
+    { id: "p7", min: 14, label: L("Improve it (paper or AI)", "Zlepšení prototypu (papír nebo AI)") },
+    { id: "p8", min: 12, label: L("Test 2: new testers", "Test 2: noví testeři") },
+    { id: "p9", min: 5, label: L("Debrief", "Debrief") }
+  ];
+
   // What is printed for the practice, and when it is used (shown in the presenter view, button "Print kit").
   var PRINT_ITEMS = [
     { name: L("Client notes (written in the lecture)", "Poznámky klientů (z přednášky)"), file: "",
@@ -194,10 +207,19 @@
                     "Propojte s přednáškou: stavět je dnes levné, takže drahé je vědět, zda to někdo potřebuje. Dnes měli skutečného klienta, čtyři návštěvy a rozhodnutí. To je ta dovednost."]) },
 
     { id: "collect", min: 3, kicker: K.end, title: L("Before you go", "Než půjdete"),
-      body: { en: "<h2>Before you go</h2>" + ul(["Hand in both interface cards and the debrief card", "A photo of the prototype (a screenshot, if it is on a screen)", "One sticky note for me: one thing that worked, one to change"]),
-              cs: "<h2>Než půjdete</h2>" + ul(["Odevzdejte obě karty rozhraní a kartu debriefu", "Fotka prototypu (snímek obrazovky, je-li na obrazovce)", "Jeden Post-it pro mě: co fungovalo a co změnit"]) },
+      body: { en: "<h2>Before you go</h2>" + ul(["Hand in both interface cards and the debrief card", "A photo of the prototype (a screenshot, if it is on a screen)", "One sticky note for me: I like, I wish, what if (about the whole session)"]),
+              cs: "<h2>Než půjdete</h2>" + ul(["Odevzdejte obě karty rozhraní a kartu debriefu", "Fotka prototypu (snímek obrazovky, je-li na obrazovce)", "Jeden Post-it pro mě: líbilo se mi, chybělo mi, co kdyby (o celém dnešku)"]) },
       notes: notes(["The cards, photos and notes are the only record of what the teams did and the only feedback for the next year. Do not skip this block, even when late. No names on the notes. Photograph each prototype together with its card. Nothing is graded."],
-                   ["Karty, fotky a Post-ity jsou jediným záznamem o práci týmů a jedinou zpětnou vazbou pro příští rok. Tento blok nevynechávejte, ani když jste pozdě. Na Post-itech nesmí být jména. Každý prototyp vyfoťte spolu s kartou. Nic se nehodnotí."]) }
+                   ["Karty, fotky a Post-ity jsou jediným záznamem o práci týmů a jedinou zpětnou vazbou pro příští rok. Tento blok nevynechávejte, ani když jste pozdě. Na Post-itech nesmí být jména. Každý prototyp vyfoťte spolu s kartou. Nic se nehodnotí."]) },
+
+    { id: "feedback", min: 0, kicker: K.end, title: L("Feedback: dot vote", "Zpětná vazba: tečky"),
+      render: function (box, ctx) { return window.DeckWidgets.dotVote(box, ctx, { key: "mvt-lab-feedback", items: FEEDBACK_ITEMS,
+        heading: L("Most useful, and what to cut?", "Co bylo nejužitečnější a co vyřadit?"),
+        hint: L("On your way out: one green dot and one red dot. Anonymous.", "Cestou ven: jedna zelená a jedna červená tečka. Anonymně.") }); },
+      notes: notes(["Open this slide when the cards are in and keep it up while the room empties. Each student taps one green (most useful) and one red (cut it) block on the Surface, anonymously. The sticky notes (I like, I wish, what if about the whole session) go in the box by the door at the same time. Run the two in parallel so nobody waits.",
+                    "Before everyone leaves, press “Copy results” and paste the counts into the vault note. Then photograph the sticky notes. The counts stay in this browser for 12 hours."],
+                   ["Tento slide otevřete, až jsou karty vybrané, a nechte ho zobrazený, zatímco se místnost vyprazdňuje. Každý student na Surface anonymně klepne na jeden zelený (nejužitečnější) a jeden červený (vyřadit) blok. Post-ity (líbilo se mi, chybělo mi, co kdyby o celém dnešku) se zároveň dávají do krabice u dveří. Obojí běží souběžně, takže nikdo nečeká.",
+                    "Než všichni odejdou, stiskněte „Kopírovat výsledky“ a vložte čísla do poznámky ve vaultu. Pak Post-ity vyfoťte. Počty zůstanou v tomto prohlížeči 12 hodin."]) }
   ];
   // A highlighted "Print" line at the top of the speaker notes of the slides where something printed is used.
   function addPrint(slides, id, en, cs) {

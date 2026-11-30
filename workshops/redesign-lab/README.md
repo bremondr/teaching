@@ -38,7 +38,8 @@ Slot: 90 minutes, about 30 students at 6 tables. Language of the materials: Czec
 | 5 | Read the notes | Visitors' notes, hosts' notes and the client's verdict. Pick the one thing to fix first |
 | 11 + 3 | Improve it, interface card 2 | The team fixes its prototype, on paper or in a tool, and writes what changed since round 1 |
 | 6 + 6 | Test round 2 | Visitors from a table two further along, so each prototype has four visits from two different teams. The client does not test in this round |
-| 5 + 3 | Debrief, collect | What changed, what surprised us, what is still unclear, do we have a customer; cards, photos, notes |
+| 5 + 3 | Debrief, collect | What changed, what surprised us, what is still unclear, do we have a customer; cards, photos, and one sticky note per student: I like, I wish, what if (about the whole session) |
+| 0 | Feedback: dot vote (stays up while the room empties) | Each student taps one green dot (most useful block) and one red dot (cut it) on the Surface, anonymously; "Copy results" copies the counts |
 
 The minutes in `content.js` add up to 90. The presenter view shows the plan clock, ahead or behind. There is no move to another
 team's prototype: every team keeps its own.

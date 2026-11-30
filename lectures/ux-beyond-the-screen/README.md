@@ -33,12 +33,13 @@ Czech and English in the same deck (Czech is the default, switch with `L`).
 | 3 + 2 | Six steps, pick a brief | The process; each pair picks one of three small briefs (lunch, waking up, getting to school) |
 | 4 + 2 + 3 + 1 + 4 + 4 + 3 | Understand, define, sketch, decide, prototype, validate, back to the loop | Pairs design for each other, a clock for each step, ending with who changed their mind |
 | 4 | Stretch | A real break with a clock |
-| 3 + 4 + 2 | Real examples: the vote, group them, deal | 22 examples of non-screen interfaces. A counting board: tap a card once for each raised hand, then sort by votes (animated, top three marked). The votes appear on the example notes of the whiteboard, where the presenter groups them; each table is dealt one of seven kinds |
+| 1 + 2 + 4 + 2 | Real examples: the photos, the vote, group them, deal | 22 examples of non-screen interfaces; nine of them have a photo on a one-minute slide. A counting board: tap a card once for each raised hand, then sort by votes (animated, top three marked). The votes appear on the example notes of the whiteboard, where the presenter groups them; each table is dealt one of seven kinds |
 | 7 + 8 | Interface autopsy, show and tell | Each table takes apart a real product of its kind with four questions, then one minute each |
 | 3 | What we found | What works and what fails across kinds, on the whiteboard |
 | 5 | Building is cheap now | Who built with AI, who tested it? Voice and chat interfaces have no menu |
 | 6 + 2 | Close your eyes, the design behind it | Cards from a game for blind players are mixed with normal cards and dealt to students with closed eyes. Discussion of the design behind them |
 | 2 + 2 | Hand in your note, one thing to take away | Client notes are collected and sorted by table in the break |
+| 0 | Feedback: dot vote (stays up during the break) | On the way out each student taps one green dot (most useful block) and one red dot (cut it) on the Surface. Anonymous; "Copy results" puts the counts on the clipboard |
 
 The minutes in `content.js` add up to 90. The presenter view shows the plan clock, ahead or behind.
 
@@ -76,6 +77,10 @@ Do not reload the presenter window, which drops the pairing. There is no server:
 (WebRTC). A public STUN address is asked only to find the route, so it needs internet and a network that does not block
 peer connections. The drawing stays in the browser for 12 hours.
 
+**Feedback.** The last slide is a dot vote on the eight blocks of the lecture, shown on the Surface during the break and taking no
+minutes of the plan. It is anonymous and nothing is sent: the counts stay in the browser for 12 hours, and "Copy results" ("Kopírovat
+výsledky") copies them as text. The practice has the same for its blocks at its end.
+
 ## Materials
 
 For 30 students at 6 tables:
@@ -97,6 +102,23 @@ All content is in `content.js`; `L(en, cs)` keeps the two languages of a line to
   an interface autopsy instead of the demo, an AI block, the accessibility game, a whiteboard, Czech first. The ten
   heuristics and the "gained and lost" block were dropped.
 
+## Picture credits
+
+The photos on the slide "Real examples: the photos" are from Unsplash (free licence, credit not required but given). They are
+in `assets/examples/` (640 x 480 WebP, cropped from the originals, metadata removed); the credits are also printed on the slide.
+
+| File | Photographer | Unsplash page |
+| --- | --- | --- |
+| `smartwatch.webp` | Amanz | https://unsplash.com/photos/JlYGMFA3Xaw |
+| `atm.webp` | Ali Mkumbwa | https://unsplash.com/photos/OnRPps1wPus |
+| `vr-headset.webp` | Jessica Lewis | https://unsplash.com/photos/DeyfdybVQhA |
+| `thermostat.webp` | Dan LeFebvre | https://unsplash.com/photos/RFAHj4tI37Y |
+| `ticket-machine.webp` | ThaimaaOpas | https://unsplash.com/photos/-i10yVhZ-M8 |
+| `smart-ring.webp` | Andrey Matveev | https://unsplash.com/photos/VUmPbOXmUoQ |
+| `mixing-desk.webp` | James Kovin | https://unsplash.com/photos/F2h_WbKnX4o |
+| `voice-assistant.webp` | Zulfugar Karimov | https://unsplash.com/photos/fEsi8nn6a1g |
+| `fitness-band.webp` | Nikita Kostrykin | https://unsplash.com/photos/5--lSW0MiE0 |
+
 ## Known limits
 
 - The Czech text has not been read by another Czech speaker.
@@ -104,4 +126,6 @@ All content is in `content.js`; `L(en, cs)` keeps the two languages of a line to
   read back by the decoder. The camera scan itself is not tested, and nothing is tested on a school network.
 - The accessibility block depends on the cards of the game, which are not in the repository.
 - Expert definitions are paraphrased, not quoted.
-- The 22 examples are listed with emoji and names, without pictures.
+- Only nine of the 22 examples have a photo (smartwatch, ATM, VR headset, thermostat, ticket machine, smart ring, mixing desk,
+  voice assistant, fitness band). Stock photos for the others (the lamp that shows the weather, the light for new mail, the kicked
+  car boot, the parking barrier) did not show the thing, so they stay as names. Own photos would do better.
