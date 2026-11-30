@@ -6,7 +6,8 @@
  * Windows of the same computer (presenter view, projector window) follow each other through a BroadcastChannel.
  * Another computer joins by a pairing code: the slide computer shows a code, the other computer enters it and shows an
  * answer code, which is entered back on the slide computer (WebRTC, nothing goes through a server; a public STUN address
- * is asked only to find the network route). The board keeps what was drawn in this browser for 12 hours.
+ * is asked only to find the network route). The slide computer also shows a QR code of a link that opens board.html with
+ * the code filled in, and can scan the answer with a camera (qrcode.js and jsQR.js from assets/vendor/ draw and read the codes). The board keeps what was drawn in this browser for 12 hours.
  * Operations (stroke, note, move, text, del, clear) have unique ids, so the same one arriving twice does nothing.
  */
 (function () {
@@ -127,16 +128,20 @@
       ".dkb-small .dkb-note{font-size:18px;min-width:110px;max-width:182px;padding:5px 9px}.dkb-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.dkb-tools button{font-size:22px;padding:4px 16px}" +
       ".dkb-tools button[aria-pressed=true]{background:var(--stage-fg,#fff);color:var(--stage,#0b2a30);border-color:var(--stage-fg,#fff)}" +
       ".dkb-sw{width:38px;height:38px;border-radius:50%!important;padding:0!important;border:4px solid transparent!important}.dkb-sw[aria-pressed=true]{border-color:var(--stage-fg,#fff)!important}" +
-      ".dkb-pair{position:absolute;inset:0;background:color-mix(in srgb,var(--stage,#0b2a30) 94%,transparent);padding:16px 22px;display:grid;gap:8px;align-content:start;overflow:auto;font-size:20px;z-index:4}" +
-      ".dkb-pair textarea{width:100%;height:70px;font:13px/1.2 monospace;background:transparent;color:var(--stage-fg,#fff);border:2px solid var(--stage-dim,#9fc2c8);border-radius:8px;word-break:break-all}.dkb-pair p{font-size:20px!important;margin:0}.dkb-pair button{font-size:20px!important;padding:3px 14px!important}.dkb-stat{font-size:20px;color:var(--stage-dim,#9fc2c8)}";
+      ".dkb-pair{position:absolute;inset:0;background:color-mix(in srgb,var(--stage,#0b2a30) 96%,transparent);padding:16px 24px;display:grid;gap:10px;align-content:start;overflow:auto;font-size:26px;z-index:4}" +
+      ".dkb-pair textarea{width:100%;height:84px;font:15px/1.25 monospace;background:transparent;color:var(--stage-fg,#fff);border:2px solid var(--stage-dim,#9fc2c8);border-radius:8px;word-break:break-all;box-sizing:border-box}" +
+      ".dkb-pair p{font-size:26px!important;line-height:1.2!important;margin:0}.dkb-pair button{font-size:26px!important;padding:5px 20px!important}" +
+      ".dkb-pairgrid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px;align-items:start}.dkb-pairgrid>div{display:grid;gap:10px;align-content:start}" +
+      ".dkb-qr{background:#fff;border-radius:10px;overflow:hidden}.dkb-scan{position:absolute;inset:0;background:#000;z-index:6;display:grid;justify-items:center;align-content:center;gap:12px}.dkb-scan video{max-height:330px;max-width:90%}" +
+      ".dkb-stat{font-size:22px;color:var(--stage-dim,#9fc2c8)}";
     document.head.appendChild(s);
   }
 
   function mount(box, ctx, opts) {
     injectCss();
     var lang = ctx.lang === "cs" ? "cs" : "en", key = opts.key || "board", b = board(key), preview = !!ctx.preview;
-    var T = lang === "cs" ? { pen: "Pero", note: "Papírek", move: "Přesun", undo: "Zpět", clear: "Smazat vše", sure: "Opravdu?", pair: "Spárovat další počítač", show: "Ukázat kód", enter: "Zadat kód", copy: "Kopírovat", close: "Zavřít", connected: "Připojeno počítačů", none: "Žádný další počítač", ph: "Napište…" }
-                                : { pen: "Pen", note: "Note", move: "Move", undo: "Undo", clear: "Clear all", sure: "Sure?", pair: "Pair another computer", show: "Show a code", enter: "Enter a code", copy: "Copy", close: "Close", connected: "Computers connected", none: "No other computer", ph: "Type…" };
+    var T = lang === "cs" ? { pen: "Pero", note: "Papírek", move: "Přesun", undo: "Zpět", clear: "Smazat vše", sure: "Opravdu?", pair: "Spárovat další počítač", show: "Ukázat kód", enter: "Zadat kód", copy: "Kopírovat", close: "Zavřít", connected: "Připojeno počítačů", none: "Žádný další počítač", ph: "Napište…", scan: "Skenovat kamerou", cancel: "Zrušit", nocam: "Kamera není k dispozici. Vložte kód ručně." }
+                                : { pen: "Pen", note: "Note", move: "Move", undo: "Undo", clear: "Clear all", sure: "Sure?", pair: "Pair another computer", show: "Show a code", enter: "Enter a code", copy: "Copy", close: "Close", connected: "Computers connected", none: "No other computer", ph: "Type…", scan: "Scan with camera", cancel: "Cancel", nocam: "No camera is available. Enter the code by hand." };
     if (opts.heading) box.appendChild(el("h2", "", pick(opts.heading, lang)));
     var wrap = el("div", "dkb"); wrap.id = "board-" + key;
     var cv = el("canvas"); var notesLayer = el("div", "dkb-notes");
@@ -211,39 +216,86 @@
     bUndo.addEventListener("click", function () { var id = mine.pop(); if (id) commit(b, { t: "del", target: id }); });
     var sureT = null; bClear.addEventListener("click", function () { if (bClear.dataset.sure) { clearTimeout(sureT); delete bClear.dataset.sure; bClear.textContent = T.clear; commit(b, { t: "clear" }); mine = []; } else { bClear.dataset.sure = "1"; bClear.textContent = T.sure; sureT = setTimeout(function () { delete bClear.dataset.sure; bClear.textContent = T.clear; }, 3000); } });
     bPair.addEventListener("click", function () { openPair(); });
+    if (opts.join && !preview) setTimeout(function () { openPair(opts.join); }, 50);
     function status(n) { stat.textContent = n ? T.connected + ": " + n : ""; }
     statusFns.push(status); status(peers.length);
 
-    function openPair() {
-      var pnl = el("div", "dkb-pair"), out = el("div"), row = el("div", "dkb-tools");
+    function openPair(join) {
+      var pnl = el("div", "dkb-pair"), out = el("div"), row = el("div", "dkb-tools"), cs = lang === "cs";
       row.style.marginTop = "0"; var bShow = el("button", "", T.show), bEnter = el("button", "", T.enter), bClose = el("button", "", T.close);
       [bShow, bEnter, bClose].forEach(function (x) { x.type = "button"; row.appendChild(x); });
       pnl.appendChild(row); pnl.appendChild(out); wrap.appendChild(pnl);
-      var pageUrl = new URL("board.html", (document.currentScript && document.currentScript.src) || scriptBase()).href;
+      var base = new URL("board.html", scriptBase()).href;
       function area(readonly, id) { var t = el("textarea"); t.readOnly = !!readonly; t.id = id; t.spellcheck = false; return t; }
-      function copyBtn(t) { var c = el("button", "", T.copy); c.type = "button"; c.addEventListener("click", function () { t.select(); try { navigator.clipboard.writeText(t.value).catch(function () { document.execCommand("copy"); }); } catch (e) { try { document.execCommand("copy"); } catch (e2) {} } }); return c; }
-      function note(txt) { out.appendChild(el("p", "", txt)); }
+      function btn(txt, id) { var x = el("button", "", txt); x.type = "button"; if (id) x.id = id; return x; }
+      function copyBtn(t) { var c = btn(T.copy); c.addEventListener("click", function () { t.select(); try { navigator.clipboard.writeText(t.value).catch(function () { document.execCommand("copy"); }); } catch (e) { try { document.execCommand("copy"); } catch (e2) {} } }); return c; }
+      function note(txt, into) { var p = el("p", "", txt); (into || out).appendChild(p); return p; }
+      function qrBox(text, px) {
+        var d = el("div", "dkb-qr"); d.style.width = px + "px";
+        try { var q = qrcode(0, "L"); q.addData(text, "Byte"); q.make(); d.innerHTML = q.createSvgTag({ cellSize: 4, margin: 4, scalable: true }); d.firstChild.style.cssText = "width:100%;height:auto;display:block"; }
+        catch (e) { d.textContent = "QR?"; d.style.cssText += ";color:#000;padding:10px;width:" + px + "px"; }
+        return d;
+      }
+      function codeFrom(text) { var m = /[#&]join=([A-Za-z0-9_-]+)/.exec(String(text)); return (m ? m[1] : String(text)).replace(/\s+/g, ""); }
+      function scan(onText) {
+        var box = el("div", "dkb-scan"), video = el("video"), cancel = btn(T.cancel), stop = false, stream = null;
+        video.setAttribute("playsinline", ""); video.muted = true; box.appendChild(video); box.appendChild(cancel); pnl.appendChild(box);
+        var cv2 = document.createElement("canvas"), c2 = cv2.getContext("2d", { willReadFrequently: true }), det = window.BarcodeDetector ? new BarcodeDetector({ formats: ["qr_code"] }) : null;
+        function end() { stop = true; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); box.remove(); }
+        cancel.addEventListener("click", end);
+        function tick() {
+          if (stop) return;
+          if (video.readyState < 2) return void setTimeout(tick, 100);
+          var w = video.videoWidth, h = video.videoHeight; cv2.width = w; cv2.height = h; c2.drawImage(video, 0, 0, w, h);
+          var p = det ? det.detect(cv2).then(function (r) { return r[0] && r[0].rawValue; })
+                      : Promise.resolve(window.jsQR ? (function () { var d = c2.getImageData(0, 0, w, h), r = jsQR(d.data, w, h); return r && r.data; })() : null);
+          p.then(function (txt) { if (txt) { end(); onText(txt); } else setTimeout(tick, 150); }).catch(function () { setTimeout(tick, 250); });
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { end(); note(T.nocam); return; }
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function (s) { stream = s; video.srcObject = s; return video.play(); }).then(tick)
+          .catch(function () { end(); note(T.nocam); });
+      }
       bClose.addEventListener("click", function () { pnl.remove(); });
       bShow.addEventListener("click", function () {
-        out.textContent = ""; note(lang === "cs" ? "Na druhém počítači otevřete tuto stránku, zvolte „Zadat kód“ a vložte kód níže. Kód přeneste třeba přes chat nebo poznámky." : "On the other computer open this page, choose “Enter a code” and paste the code below. Move the code by any chat or notes app.");
-        var link = el("textarea"); link.readOnly = true; link.style.height = "34px"; link.value = pageUrl + "?key=" + encodeURIComponent(key); out.appendChild(link);
-        var gen = el("p", "", lang === "cs" ? "Vytvářím kód…" : "Making a code…"); out.appendChild(gen);
+        out.textContent = "";
+        var gen = note(cs ? "Vytvářím kód…" : "Making a code…");
         makeOffer().then(function (r) {
-          gen.remove(); var t = area(true, "bd-code"); t.value = r.code; out.appendChild(t); out.appendChild(copyBtn(t));
-          note(lang === "cs" ? "Kód z druhého počítače vložte sem:" : "Paste the answer code from the other computer here:");
-          var a = area(false, "bd-answer"); out.appendChild(a); var go = el("button", "", lang === "cs" ? "Připojit" : "Connect"); go.type = "button"; go.id = "bd-connect"; out.appendChild(go);
-          go.addEventListener("click", function () { finishOffer(r.peer, a.value).catch(function () { a.value = ""; a.placeholder = lang === "cs" ? "Kód nelze použít, zkuste to znovu." : "That code did not work. Try again."; }); });
-        }).catch(function () { gen.textContent = lang === "cs" ? "Spárování zde není k dispozici." : "Pairing is not available here."; });
+          gen.remove();
+          var link = base + "?key=" + encodeURIComponent(key) + "&lang=" + lang + "#join=" + r.code;
+          var grid = el("div", "dkb-pairgrid"), left = el("div"), right = el("div");
+          left.appendChild(qrBox(link, 260));
+          note(cs ? "1. Naskenujte kód druhým počítačem nebo telefonem, nebo mu pošlete tento odkaz:" : "1. Scan this with the other computer or a phone, or send it this link:", right);
+          var t = area(true, "bd-code"); t.style.height = "70px"; t.value = link; right.appendChild(t); right.appendChild(copyBtn(t));
+          note(cs ? "2. Vložte odpověď z druhého počítače:" : "2. Enter the answer from the other computer:", right);
+          var a = area(false, "bd-answer"); a.style.height = "50px"; right.appendChild(a);
+          var go = btn(cs ? "Připojit" : "Connect", "bd-connect"), sc = btn(T.scan, "bd-scan");
+          var brow = el("div", "dkb-tools"); brow.style.marginTop = "0"; brow.appendChild(sc); brow.appendChild(go); right.appendChild(brow);
+          grid.appendChild(left); grid.appendChild(right); out.appendChild(grid);
+          function connect(text) { finishOffer(r.peer, codeFrom(text)).catch(function () { a.value = ""; a.placeholder = cs ? "Kód nelze použít, zkuste to znovu." : "That code did not work. Try again."; }); }
+          go.addEventListener("click", function () { connect(a.value); });
+          sc.addEventListener("click", function () { scan(function (txt) { a.value = codeFrom(txt); connect(txt); }); });
+        }).catch(function () { gen.textContent = cs ? "Spárování zde není k dispozici." : "Pairing is not available here."; });
       });
+      function answerFor(offerText) {
+        makeAnswer(codeFrom(offerText)).then(function (code) {
+          out.textContent = "";
+          var grid = el("div", "dkb-pairgrid"), left = el("div"), right = el("div");
+          left.appendChild(qrBox(code, 260));
+          note(cs ? "Odpověď je hotová. Ukažte tento kód kameře počítače se slidem, nebo mu ho pošlete:" : "The answer is ready. Show this code to the slide computer’s camera, or send it to it:", right);
+          var t = area(true, "bd-answer-code"); t.style.height = "110px"; t.value = code; right.appendChild(t); right.appendChild(copyBtn(t));
+          note(cs ? "Na počítači se slidem ho vložte nebo naskenujte a stiskněte Připojit." : "On the slide computer, enter or scan it and press Connect.", right);
+          grid.appendChild(left); grid.appendChild(right); out.appendChild(grid);
+        }).catch(function () { note(cs ? "Kód nelze použít." : "That code did not work."); });
+      }
       bEnter.addEventListener("click", function () {
-        out.textContent = ""; note(lang === "cs" ? "Vložte kód z počítače, který promítá slide:" : "Paste the code from the computer that shows the slide:");
-        var a = area(false, "bd-offer"); out.appendChild(a); var go = el("button", "", lang === "cs" ? "Vytvořit odpověď" : "Make the answer"); go.type = "button"; go.id = "bd-answer-go"; out.appendChild(go);
-        go.addEventListener("click", function () {
-          makeAnswer(a.value).then(function (code) { var t = area(true, "bd-answer-code"); t.value = code; out.appendChild(t); out.appendChild(copyBtn(t)); note(lang === "cs" ? "Tento kód vložte na počítači se slidem a stiskněte Připojit." : "Paste this code on the slide computer and press Connect."); })
-            .catch(function () { a.value = ""; a.placeholder = lang === "cs" ? "Kód nelze použít." : "That code did not work."; });
-        });
+        out.textContent = ""; note(cs ? "Vložte odkaz nebo kód z počítače, který promítá slide, nebo ho naskenujte:" : "Paste the link or code from the computer that shows the slide, or scan it:");
+        var a = area(false, "bd-offer"); out.appendChild(a);
+        var go = btn(cs ? "Vytvořit odpověď" : "Make the answer", "bd-answer-go"), sc = btn(T.scan, "bd-scan2"), brow = el("div", "dkb-tools"); brow.style.marginTop = "0"; brow.appendChild(sc); brow.appendChild(go); out.appendChild(brow);
+        go.addEventListener("click", function () { answerFor(a.value); });
+        sc.addEventListener("click", function () { scan(function (txt) { a.value = txt; answerFor(txt); }); });
       });
-      if (opts.pairFirst) bEnter.click(); else bShow.click();
+      if (join) { bEnter.click(); var oa = out.querySelector("#bd-offer"); if (oa) { oa.value = join; answerFor(join); } }
+      else if (opts.pairFirst) bEnter.click(); else bShow.click();
     }
     function scriptBase() { var s = document.querySelector('script[src*="board.js"]'); return s ? s.src : location.href; }
 

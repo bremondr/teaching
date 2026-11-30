@@ -51,6 +51,7 @@ The minutes in `content.js` add up to 90. The presenter view shows the plan cloc
 | `content.js` | All the words: slides, minutes, speaker notes, in both languages, plus the 22 examples and the six sorting statements |
 | `../../shared/deck/widgets.js` | The card dealer and the touch sorting game |
 | `../../shared/deck/board.js`, `board.html` | The whiteboard, and the page for a second computer |
+| `../../assets/vendor/qrcode.js`, `jsQR.js` | Draw and read the QR codes of the pairing (MIT, Apache 2.0, licences beside them) |
 | `../../shared/deck/modalities.js` | The seven interface kinds (shared with the redesign lab) |
 
 ## Using it
@@ -64,12 +65,13 @@ plan clock and a button that opens the projector window. Keys: arrows, space and
 the dealer work with touch, pen or mouse. The projector window and the presenter window follow each other, and the game
 and the whiteboard can be used in either.
 
-**Whiteboard from a second computer.** On a whiteboard slide press "Pair another computer". Choose "Show a code", and on the
-other computer open the page it shows (`shared/deck/board.html`), choose "Enter a code" and paste. That computer then shows
-an answer code, which you paste back and "Connect". Each code is about 570 characters, so send it through any chat or
-notes app. There is no server: the two computers connect directly (WebRTC). A public STUN address is asked only to find
-the route, so it needs internet and a network that does not block peer connections. The drawing stays in the browser
-for 12 hours.
+**Whiteboard from a second computer.** On a whiteboard slide press "Pair another computer". The slide shows a QR code and a
+link. Scan the QR code with the other computer or a phone (or open the link there): the page opens already answering,
+and shows an answer code as a QR code too. On the slide computer press "Scan with camera" and show it the answer, or
+paste the answer and press "Connect". Without a camera, move the link and the answer through any chat or notes app.
+There is no server: the two computers connect directly (WebRTC). A public STUN address is asked only to find the
+route, so it needs internet and a network that does not block peer connections. The text of the panel is large so
+that it reads from the room. The drawing stays in the browser for 12 hours.
 
 ## Materials
 
@@ -95,7 +97,8 @@ All content is in `content.js`; `L(en, cs)` keeps the two languages of a line to
 ## Known limits
 
 - The Czech text has not been read by another Czech speaker.
-- The whiteboard pairing is tested between two browsers on one machine, not on a school network.
+- The whiteboard pairing and the QR codes are tested between two browsers on one machine, and the picture of the QR code was
+  read back by the decoder. The camera scan itself is not tested, and nothing is tested on a school network.
 - The accessibility block depends on the cards of the game, which are not in the repository.
 - Expert definitions are paraphrased, not quoted.
 - The 22 examples are listed with emoji and names, without pictures.

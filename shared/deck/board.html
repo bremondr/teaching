@@ -21,6 +21,8 @@
 <body>
 <div class="top"><h1 id="t">Whiteboard</h1><label for="key" id="kl">Board</label><select id="key"></select></div>
 <div id="wrap"><div id="fit"><div id="box"></div></div></div>
+<script src="../../assets/vendor/qrcode.js"></script>
+<script src="../../assets/vendor/jsQR.js"></script>
 <script src="board.js"></script>
 <script>
   // The board page for a second computer. Open it, press "Pair another computer", choose "Enter a code" and paste the
@@ -29,13 +31,14 @@
     var q = new URLSearchParams(location.search), lang = q.get("lang") === "en" ? "en" : "cs";
     var KEYS = (q.get("keys") || "safari,groups,debrief,lab").split(",").filter(Boolean);
     var key = q.get("key") || KEYS[0]; if (KEYS.indexOf(key) < 0) KEYS.unshift(key);
-    var sel = document.getElementById("key"), cleanup = null;
+    var sel = document.getElementById("key"), cleanup = null, first = true;
     document.documentElement.lang = lang; document.getElementById("t").textContent = lang === "cs" ? "Tabule" : "Whiteboard"; document.getElementById("kl").textContent = lang === "cs" ? "Tabule" : "Board";
     KEYS.forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = k; sel.appendChild(o); }); sel.value = key;
     function fit() { var f = document.getElementById("fit"), s = Math.min(1, (window.innerWidth - 32) / (1152 + 48)); f.style.transform = "scale(" + s + ")"; document.getElementById("wrap").style.height = (f.offsetHeight * s) + "px"; }
     function show() {
       if (cleanup) cleanup(); var box = document.getElementById("box"); box.textContent = "";
-      cleanup = DeckBoard.mount(box, { lang: lang }, { key: sel.value, pairFirst: true });
+      var jm = /[#&]join=([A-Za-z0-9_-]+)/.exec(location.hash);   // a scanned QR code opens this page with the pairing code in the address
+      cleanup = DeckBoard.mount(box, { lang: lang }, { key: sel.value, pairFirst: true, join: jm && first ? jm[1] : null }); first = false;
       fit(); setTimeout(fit, 300);
     }
     sel.addEventListener("change", show); window.addEventListener("resize", fit); show();
