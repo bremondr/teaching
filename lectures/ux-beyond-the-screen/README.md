@@ -39,6 +39,7 @@ Czech and English in the same deck (Czech is the default, switch with `L`).
 | 5 | Building is cheap now | Who built with AI, who tested it? Voice and chat interfaces have no menu |
 | 6 + 2 | Close your eyes, the design behind it | Cards from a game for blind players are mixed with normal cards and dealt to students with closed eyes. Discussion of the design behind them |
 | 2 + 2 | Hand in your note, one thing to take away | Client notes are collected and sorted by table in the break |
+| 0 | Feedback: dot vote (stays up during the break) | On the way out each student taps one green dot (most useful block) and one red dot (cut it) on the Surface. Anonymous; "Copy results" puts the counts on the clipboard |
 
 The minutes in `content.js` add up to 90. The presenter view shows the plan clock, ahead or behind.
 
@@ -75,6 +76,10 @@ The slides themselves show no pairing buttons (only the plain view, without a pr
 Do not reload the presenter window, which drops the pairing. There is no server: the two computers connect directly
 (WebRTC). A public STUN address is asked only to find the route, so it needs internet and a network that does not block
 peer connections. The drawing stays in the browser for 12 hours.
+
+**Feedback.** The last slide is a dot vote on the eight blocks of the lecture, shown on the Surface during the break and taking no
+minutes of the plan. It is anonymous and nothing is sent: the counts stay in the browser for 12 hours, and "Copy results" ("Kopírovat
+výsledky") copies them as text. The practice has the same for its blocks at its end.
 
 ## Materials
 

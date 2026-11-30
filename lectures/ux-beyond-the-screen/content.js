@@ -56,6 +56,18 @@
       render: function (box, ctx) { return window.DeckBoard.mount(box, ctx, { key: "__pair", pairOnly: true, free: true }); } }
   ];
 
+  // The blocks of the lecture, for the dot vote on the "feedback" slide.
+  var FEEDBACK_ITEMS = [
+    { id: "l1", min: 6, label: L("Day safari", "Dnešní safari") },
+    { id: "l2", min: 10, label: L("UI or UX? The game", "UI, nebo UX? Hra") },
+    { id: "l3", min: 26, label: L("Design process in pairs", "Designový proces ve dvojicích") },
+    { id: "l4", min: 9, label: L("Real examples: vote and group", "Skutečné příklady: hlasování a seskupení") },
+    { id: "l5", min: 15, label: L("Interface autopsy and show and tell", "Rozbor rozhraní a ukázky") },
+    { id: "l6", min: 3, label: L("What we found", "Co jsme zjistili") },
+    { id: "l7", min: 5, label: L("Building is cheap now (AI)", "Stavět je dnes levné (AI)") },
+    { id: "l8", min: 8, label: L("Eyes-closed game", "Hra se zavřenýma očima") }
+  ];
+
   // What is printed for the lecture, and when it is used (shown in the presenter view, button "Print kit").
   var PRINT_ITEMS = [
     { name: L("Client notes", "Poznámky klienta"), file: "workshops/redesign-lab/print/client-note-slips.pdf (and en/, cs/)",
@@ -263,7 +275,16 @@
     { id: "end", min: 2, kicker: K.wrap, title: L("One thing to take away", "Co si odnesete"),
       body: L(call("One sentence: what will you do differently when you design something?"), call("Jedna věta: co uděláte jinak, až budete něco navrhovat?")),
       notes: notes(["Each student writes one sentence on the back of today’s paper; those who want read it. Ask for questions. Thank the room. Hand in the client note on the way out."],
-                   ["Každý student napíše jednu větu na zadní stranu dnešního papíru; kdo chce, přečte ji. Zeptejte se, zda mají otázky. Poděkujte. Poznámku klienta odevzdají při odchodu."]) }
+                   ["Každý student napíše jednu větu na zadní stranu dnešního papíru; kdo chce, přečte ji. Zeptejte se, zda mají otázky. Poděkujte. Poznámku klienta odevzdají při odchodu."]) },
+
+    { id: "feedback", min: 0, kicker: K.wrap, title: L("Feedback: dot vote", "Zpětná vazba: tečky"),
+      render: function (box, ctx) { return window.DeckWidgets.dotVote(box, ctx, { key: "mvt-lecture-feedback", items: FEEDBACK_ITEMS,
+        heading: L("Most useful, and what to cut?", "Co bylo nejužitečnější a co vyřadit?"),
+        hint: L("On your way to the break: one green dot and one red dot. Anonymous.", "Cestou na pauzu: jedna zelená a jedna červená tečka. Anonymně.") }); },
+      notes: notes(["Leave this slide up during the break, on the Surface (it needs no minutes in the plan). On the way out each student picks green (most useful) or red (cut it) and taps one block, then the other colour and another block. It is anonymous and quick, and takes about 20 seconds each. Say the rule once: one green and one red per person.",
+                    "When the break ends, read the result aloud in 20 seconds. The red blocks are what to cut or shorten next time. “Copy results” puts the counts on the clipboard as text; paste them into the vault note before you close the page. The counts are also kept in the browser for 12 hours, and the Reset button clears them."],
+                   ["Nechte tento slide zobrazený o přestávce na Surface (v plánu nemá žádné minuty). Cestou ven si každý student vybere zelenou (nejužitečnější) nebo červenou (vyřadit) a klepne na jeden blok, pak na druhou barvu a jiný blok. Je to anonymní a rychlé, asi 20 sekund na člověka. Pravidlo řekněte jednou: jedna zelená a jedna červená na člověka.",
+                    "Až přestávka skončí, přečtěte výsledek nahlas za 20 sekund. Červené bloky jsou to, co příště zkrátit nebo vynechat. „Kopírovat výsledky“ dá čísla do schránky jako text; vložte je do poznámky ve vaultu, než stránku zavřete. Počty se také 12 hodin pamatují v prohlížeči a tlačítko Znovu je smaže."]) }
   ];
   // A highlighted "Print" line at the top of the speaker notes of the slides where something printed is used.
   function addPrint(slides, id, en, cs) {
