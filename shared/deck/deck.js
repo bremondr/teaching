@@ -235,6 +235,7 @@
     deckChannel = cfg.channel;
     var root = typeof cfg.root === "string" ? document.querySelector(cfg.root) : cfg.root;
     root.classList.add("dk-root");
+    if (cfg.anchor === "top") root.classList.add("dk-anchor-top");
     root.textContent = "";
     root.appendChild(el("div", "dk-loading", "Loading…"));
     var q = new URLSearchParams(location.search);
@@ -288,7 +289,7 @@
       var box = stage.slideEl; box.textContent = ""; box.lang = lang;
       var inner = el("div", "dk-inner"); box.appendChild(inner);
       if (!s) return;
-      var content = el("div", "dk-fit"); inner.appendChild(content);   // everything of the slide, kept inside the margins
+      var content = el("div", "dk-fit" + (s.center ? " dk-center" : "")); inner.appendChild(content);   // everything of the slide, kept inside the margins
       var kick = loc(s.kicker, lang, cfg.langs);
       if (kick) content.appendChild(el("div", "dk-kick", kick));
       var cleanups = [];
@@ -412,7 +413,7 @@
         ui.next2 = makeStage(); right.appendChild(ui.next2);
         var nc = el("div", "dk-card");
         nc.appendChild(el("div", "dk-label", "Notes are for your own screen. Do not project them."));
-        ui.notes = el("div", "dk-notes"); nc.appendChild(ui.notes); right.appendChild(nc);
+        ui.notes = el("div", "dk-notes"); nc.appendChild(ui.notes); right.appendChild(nc); ui.notesCard = nc;
         var oc = el("div", "dk-card"); oc.appendChild(el("h3", "dk-h", "Slides"));
         ui.outline = el("div", "dk-outline"); oc.appendChild(ui.outline); right.appendChild(oc);
         grid.appendChild(left); grid.appendChild(right); root.appendChild(grid);
@@ -461,7 +462,9 @@
           var b = el("button", "", (i + 1) + ". " + title(x, i)); if (i === S.si) b.setAttribute("aria-current", "true");
           b.addEventListener("click", function () { goIndex(i); }); ui.outline.appendChild(b);
         });
-        var cur = ui.outline.querySelector("[aria-current]"); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest" });
+        var cur = ui.outline.querySelector("[aria-current]");   // scroll the outline itself, never the whole page
+        if (cur) { var o = ui.outline, t = cur.offsetTop, h = cur.offsetHeight; if (t < o.scrollTop) o.scrollTop = t; else if (t + h > o.scrollTop + o.clientHeight) o.scrollTop = t + h - o.clientHeight; }
+        if (ui.notesCard) ui.notesCard.scrollTop = 0;
         tick();
       }
       planBars();

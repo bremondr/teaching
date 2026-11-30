@@ -34,10 +34,10 @@ Slot: 90 minutes, about 30 students at 6 tables. Language of the materials: Czec
 | 3 + 5 + 3 | Understand, interview, define | Five questions; two or three members interview the client at the table before; one sentence about the client |
 | 3 + 4 | Sketch alone, choose together | Four ideas each; the team picks one and draws the client's path in four boxes |
 | 10 + 4 | Build round 1, interface card | A prototype a stranger can try; the A5 card that explains it |
-| 5 + 5 | Test round 1 | Half the team visits the next table, then they swap. Hosts stay silent. The client is among the visitors |
+| 5 + 5 | Test round 1 | Half the team visits the next table, then they swap. Hosts stay silent. The client is among the visitors, next to their teammates |
 | 5 | Read the notes | Visitors' notes, hosts' notes and the client's verdict. Pick the one thing to fix first |
 | 11 + 3 | Improve it, interface card 2 | The team fixes its prototype, on paper or in a tool, and writes what changed since round 1 |
-| 6 + 6 | Test round 2 | Visitors from a table two further along, so each prototype has four visits from two different teams |
+| 6 + 6 | Test round 2 | Visitors from a table two further along, so each prototype has four visits from two different teams. The client does not test in this round |
 | 5 + 3 | Debrief, collect | What changed, what surprised us, what is still unclear, do we have a customer; cards, photos, notes |
 
 The minutes in `content.js` add up to 90. The presenter view shows the plan clock, ahead or behind. There is no move to another

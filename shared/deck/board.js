@@ -14,7 +14,7 @@
  */
 (function () {
   "use strict";
-  var W = 1152, H = 440, KEEP_MS = 12 * 3600 * 1000;
+  var W = 1152, H = 380, KEEP_MS = 12 * 3600 * 1000;
   var COLORS = ["ink", "hi", "bad", "dim"];
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
@@ -144,7 +144,7 @@
   function mount(box, ctx, opts) {
     injectCss();
     var lang = ctx.lang === "cs" ? "cs" : "en", key = opts.key || "board", b = board(key), preview = !!ctx.preview;
-    var T = lang === "cs" ? { pen: "Pero", note: "Papírek", move: "Přesun", undo: "Zpět", clear: "Smazat vše", sure: "Opravdu?", pair: "Spárovat další počítač", show: "Ukázat kód", enter: "Zadat kód", copy: "Kopírovat", close: "Zavřít", connected: "Připojeno počítačů", none: "Žádný další počítač", ph: "Napište…", scan: "Skenovat kamerou", cancel: "Zrušit", nocam: "Kamera není k dispozici. Vložte kód ručně." }
+    var T = lang === "cs" ? { pen: "Pero", note: "Post-it", move: "Přesun", undo: "Zpět", clear: "Smazat vše", sure: "Opravdu?", pair: "Spárovat další počítač", show: "Ukázat kód", enter: "Zadat kód", copy: "Kopírovat", close: "Zavřít", connected: "Připojeno počítačů", none: "Žádný další počítač", ph: "Napište…", scan: "Skenovat kamerou", cancel: "Zrušit", nocam: "Kamera není k dispozici. Vložte kód ručně." }
                                 : { pen: "Pen", note: "Note", move: "Move", undo: "Undo", clear: "Clear all", sure: "Sure?", pair: "Pair another computer", show: "Show a code", enter: "Enter a code", copy: "Copy", close: "Close", connected: "Computers connected", none: "No other computer", ph: "Type…", scan: "Scan with camera", cancel: "Cancel", nocam: "No camera is available. Enter the code by hand." };
     if (opts.heading) box.appendChild(el("h2", "", pick(opts.heading, lang)));
     var wrap = el("div", "dkb"); wrap.id = "board-" + (opts.pairOnly ? "pair" : key);

@@ -95,9 +95,9 @@
     }
     if (opts.heading) box.appendChild(el("h2", "", pick(opts.heading, lang)));
     var pool = el("div", "dk-sort-pile"); pool.dataset.zone = "";
-    pool.style.cssText = "flex-shrink:0;display:flex;flex-wrap:wrap;gap:12px;min-height:76px;margin-top:10px;padding:8px;border:3px dashed var(--stage-dim);border-radius:16px";
-    var zrow = el("div", "dk-sort-zones"); zrow.style.cssText = "flex-shrink:0;display:grid;grid-template-columns:repeat(" + zones.length + ",1fr);gap:16px;margin-top:14px";
-    var fb = el("p", "dk-small"); fb.style.cssText = "min-height:1.4em;margin-top:10px";
+    pool.style.cssText = "flex-shrink:0;display:flex;flex-wrap:wrap;gap:12px;min-height:64px;margin-top:2px;padding:6px;border:3px dashed var(--stage-dim);border-radius:16px";
+    var zrow = el("div", "dk-sort-zones"); zrow.style.cssText = "flex-shrink:0;display:grid;grid-template-columns:repeat(" + zones.length + ",1fr);gap:16px;margin-top:4px";
+    var fb = el("p", "dk-small"); fb.style.cssText = "min-height:1.4em;margin-top:2px";
     var row = el("div", "dk-row"); row.style.marginTop = "8px";
     box.appendChild(pool); box.appendChild(zrow); box.appendChild(fb);
     var zbox = {};
@@ -184,22 +184,23 @@
       if (bc) try { bc.postMessage({ st: st }); } catch (e) {}
     }
     if (opts.heading) box.appendChild(el("h2", "", pick(opts.heading, lang)));
-    var top = el("div", "dk-row"); top.style.cssText = "margin:8px 0 10px;gap:12px;align-items:center";
-    var total = el("span", "", ""); total.style.cssText = "font-family:var(--font-display);font-size:34px;font-weight:700;min-width:5.5em";
+    var top = el("div", "dk-row"); top.style.cssText = "margin:4px 0 8px;gap:12px;align-items:center";
+    var total = el("span", "", ""); total.style.cssText = "font-family:var(--font-display);font-size:30px;font-weight:700;min-width:5.5em";
     var hint = el("span", "dk-small", pick(opts.hint, lang)); hint.style.flex = "1 1 auto";
     var bSort = el("button", "", T.sort), bUndo = el("button", "", T.undo), bReset = el("button", "", T.reset);
     bSort.id = "vote-sort"; bUndo.id = "vote-undo"; bReset.id = "vote-reset";
+    [bSort, bUndo, bReset].forEach(function (b) { b.style.cssText = "font-size:22px;padding:3px 18px"; });
     top.appendChild(total); top.appendChild(hint); if (!ctx.preview) { top.appendChild(bSort); top.appendChild(bUndo); top.appendChild(bReset); }
-    var grid = el("div", ""); grid.style.cssText = "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;flex-shrink:0";
+    var grid = el("div", ""); grid.style.cssText = "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;flex-shrink:0";
     box.appendChild(top); box.appendChild(grid);
     var els = {};
     items.forEach(function (it) {
       var c = el("div", ""); c.dataset.vote = it.id;
-      c.style.cssText = "position:relative;overflow:hidden;border:3px solid var(--stage-dim);border-radius:12px;padding:5px 12px;font-size:23px;line-height:1.15;cursor:pointer;touch-action:manipulation;user-select:none;display:flex;gap:10px;align-items:center;min-height:46px;background:color-mix(in srgb,var(--stage-fg) 7%,var(--stage))";
+      c.style.cssText = "position:relative;overflow:hidden;border:3px solid var(--stage-dim);border-radius:12px;padding:1px 12px;font-size:21px;line-height:1.1;cursor:pointer;touch-action:manipulation;user-select:none;display:flex;gap:10px;align-items:center;min-height:32px;background:color-mix(in srgb,var(--stage-fg) 7%,var(--stage))";
       var bar = el("div", ""); bar.style.cssText = "position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--stage-hi) 38%,transparent);transition:width .35s ease;z-index:0";
       var rank = el("span", ""); rank.style.cssText = "position:relative;z-index:1;font-family:var(--font-display);font-weight:700;color:var(--stage-hi);min-width:1em;display:none";
       var txt = el("span", "", (it.mark ? it.mark + " " : "") + pick(it.text, lang)); txt.style.cssText = "position:relative;z-index:1;flex:1 1 auto;min-width:0";
-      var n = el("span", ""); n.style.cssText = "position:relative;z-index:1;font-family:var(--font-display);font-weight:700;font-size:30px;min-width:1.2em;text-align:right";
+      var n = el("span", ""); n.style.cssText = "position:relative;z-index:1;font-family:var(--font-display);font-weight:700;font-size:26px;min-width:1.2em;text-align:right";
       c.appendChild(bar); c.appendChild(rank); c.appendChild(txt); c.appendChild(n); grid.appendChild(c);
       els[it.id] = { c: c, bar: bar, rank: rank, n: n };
       if (!ctx.preview) c.addEventListener("click", function () {

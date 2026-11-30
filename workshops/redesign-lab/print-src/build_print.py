@@ -129,7 +129,7 @@ def interface_card(y, ex=None):
             f'<div class="top"><div><div class="t">INTERFACE CARD</div>'
             f'<div class="s">KARTA ROZHRANÍ · one per round · a stranger must be able to use your idea from this card and the prototype</div></div>'
             f'<div class="m" style="min-width:36mm">Round / Kolo &nbsp; {r1} 1 &nbsp; {r2} 2</div></div>'
-            f'<div class="meta">{meta("Team", "Tým", "team")}{meta("Client or brief", "Klient nebo zadání", "brief")}{meta("Kind of interface", "Druh rozhraní", "kind")}{meta("Idea name", "Název nápadu", "name")}</div>'
+            f'<div class="meta">{meta("Team", "Tým", "team")}{meta("Client or brief", "Klient nebo zadání", "brief")}{meta("Kind of interface", "Typ rozhraní", "kind")}{meta("Idea name", "Název nápadu", "name")}</div>'
             f'{field("How does the user start?", "Jak uživatel začne?", 2, g("start"))}'
             f'{field("How does the user know it worked?", "Jak uživatel pozná, že to zafungovalo?", 2, g("worked"))}'
             f'{field("What happens when it goes wrong?", "Co se stane, když se něco pokazí?", 2, g("wrong"))}'
@@ -185,7 +185,7 @@ def debrief_card(y):
     def box(en, cs, h=34):
         return f'<div style="flex:1"><div class="lab"><b>{en}</b> <i>/ {cs}</i></div>' + "".join('<div class="ln" style="height:7mm"></div>' for _ in range(round(h / 7))) + "</div>"
     return (f'<div class="ic" style="top:{y}mm"><div class="fr">'
-            f'<div class="top"><div><div class="t">DEBRIEF</div><div class="s">REFLEXE · answer these four questions as a team, then share</div></div>'
+            f'<div class="top"><div><div class="t">DEBRIEF</div><div class="s">answer these four questions as a team, then share · odpovězte na čtyři otázky v týmu a pak je sdílejte</div></div>'
             f'<div class="m" style="min-width:60mm">Team / Tým<div></div></div></div>'
             f'<div class="three" style="grid-template-columns:1fr 1fr;gap:5mm 7mm;margin-top:1mm">'
             f'{box("What changed?", "Co se změnilo?")}{box("What surprised us?", "Co nás překvapilo?")}'
