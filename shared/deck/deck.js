@@ -256,7 +256,7 @@
     var lang = [q.get("lang"), stored, cfg.lang, cfg.langs[0]].filter(function (l) { return l && cfg.langs.indexOf(l) >= 0; })[0];
     var S = { seq: [], si: 0 };
     var CID = Math.random().toString(36).slice(2, 8), chan = null, lastId = "", lastAck = 0, gotSync = false, bcT = null;
-    var tm = { acc: 0, at: null };
+    var tm = { acc: 0, at: null }, clockSnap = null;   // clockSnap: the presenter clock as the projector window last heard it
     var ui = {};
 
     var source;
@@ -340,17 +340,42 @@
       var a = pill("a", "Exit"); a.href = cfg.exit ? new URL(cfg.exit, location.href).href : HUB; a.title = "Leave the slides";
       return a;
     }
+    // The plan bar: a thin strip along the bottom of the slide. One segment per planned slide (width = its minutes), filled up to the
+    // start of the current slide, the current slide's own stretch lit. The marker is the real clock: left of the lit stretch is ahead
+    // of the plan (green), right of it is behind (red). Shown in the presenter view and the projector window; the window without a clock
+    // shows the position only.
+    function addPlanBar(stage) {
+      var frame = stage.firstChild, bar = el("div", "dk-pbar"), bg = el("div", "dk-pbg"), parts = {};
+      ["fill", "cur", "gap", "mark"].forEach(function (k) { parts[k] = el("i", "dk-p" + k); });
+      bar.appendChild(bg); ["fill", "cur", "gap", "mark"].forEach(function (k) { bar.appendChild(parts[k]); }); frame.appendChild(bar);
+      parts.bar = bar; parts.bg = bg; (ui.pbars = ui.pbars || []).push(parts); return parts;
+    }
+    function planBars() {
+      if (!ui.pbars || !S.seq.length) return;
+      var tot = planTotal(), snap = mode === "presenter" ? tm : clockSnap, e = snap ? snap.acc + (snap.at ? (Date.now() - snap.at) / 1000 : 0) : 0;
+      ui.pbars.forEach(function (b) {
+        b.bar.hidden = !(tot > 0);
+        if (!(tot > 0)) return;
+        if (!b.built) { S.seq.forEach(function (sl) { if (sl.min > 0) { var d = el("div", "dk-pseg"); d.style.flex = String(sl.min); b.bg.appendChild(d); } }); b.built = true; }
+        var cs = planStart(S.si) / tot * 100, ce = (planStart(S.si) + (S.seq[S.si].min || 0) * 60) / tot * 100, pct = Math.min(100, e / tot * 100);
+        b.fill.style.width = cs + "%"; b.cur.style.left = cs + "%"; b.cur.style.width = Math.max(0, ce - cs) + "%";
+        var hasClock = !!snap && (e > 0 || snap.at), behind = pct > ce, ahead = pct < cs;
+        b.mark.hidden = !hasClock; b.mark.style.left = pct + "%";
+        b.gap.hidden = !hasClock || !(behind || ahead);
+        if (!b.gap.hidden) { b.gap.style.left = (ahead ? pct : ce) + "%"; b.gap.style.width = (ahead ? cs - pct : pct - ce) + "%"; b.gap.className = "dk-pgap " + (ahead ? "dk-pahead" : "dk-pbehind"); }
+      });
+    }
     function build() {
       root.textContent = "";
       var multi = cfg.langs.length > 1;
       if (mode === "slide") {
         root.classList.add("dk-slidewin");
-        ui.stage = makeStage(); root.appendChild(ui.stage);
+        ui.stage = makeStage(); root.appendChild(ui.stage); addPlanBar(ui.stage);
         return;
       }
       if (mode === "presenter") {
         var grid = el("div", "dk-pgrid"), left = el("div", "dk-pleft"), right = el("div", "dk-pright");
-        ui.stage = makeStage(); left.appendChild(ui.stage);
+        ui.stage = makeStage(); left.appendChild(ui.stage); addPlanBar(ui.stage);
         var r1 = el("div", "dk-row");
         ui.prev = pill("button", "◀ Back"); ui.next = pill("button", "Next ▶");
         ui.open = pill("button", "Open slide window"); ui.fs = pill("button", "Fullscreen preview");
@@ -394,7 +419,7 @@
         return;
       }
       var view = el("div", "dk-view");
-      ui.stage = makeStage(); view.appendChild(ui.stage);
+      ui.stage = makeStage(); view.appendChild(ui.stage); addPlanBar(ui.stage);
       var bar = el("div", "dk-bar");
       ui.prev = pill("button", "◀", "Previous slide"); ui.next = pill("button", "▶", "Next slide");
       bar.appendChild(ui.prev); bar.appendChild(ui.next);
@@ -439,6 +464,7 @@
         var cur = ui.outline.querySelector("[aria-current]"); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest" });
         tick();
       }
+      planBars();
       document.documentElement.lang = lang;
       if (mode === "view") { try { var u = new URL(location.href); u.searchParams.set("s", s.id); history.replaceState(null, "", u); } catch (e) {} }
     }
@@ -456,6 +482,7 @@
     // ----- timer (presenter) -----
     function tick() {
       if (mode !== "presenter" || !ui.clock) return;
+      planBars();
       var e = elapsed(); ui.clock.textContent = fmt(e); ui.go.textContent = tm.at ? "Pause" : "Start";
       var tot = planTotal();
       if (tot > 0) {
@@ -467,7 +494,7 @@
     }
 
     // ----- presenter and slide window sync -----
-    function model() { return { id: S.seq[S.si].id, lang: lang, slides: slidesAreLight() ? "light" : "dark" }; }
+    function model() { return { id: S.seq[S.si].id, lang: lang, slides: slidesAreLight() ? "light" : "dark", clock: { acc: tm.acc, at: tm.at } }; }
     function post(msg) {
       msg.id = CID + ":" + Date.now() + ":" + Math.random().toString(36).slice(2, 6);
       if (chan) { try { chan.postMessage(msg); } catch (e) {} }
@@ -482,6 +509,7 @@
         if (cfg.langs.indexOf(m.model.lang) >= 0) lang = m.model.lang;
         if (m.model.slides === "light" || m.model.slides === "dark") docEl.setAttribute("data-slides", m.model.slides);
         if (i >= 0) S.si = i;
+        if (m.model.clock) clockSnap = m.model.clock;
         renderAll(); post({ type: "ack" });
       } else if (mode === "presenter" && m.type === "hello") { post({ type: "sync", model: model() }); lastAck = Date.now(); status(); }
       else if (mode === "presenter" && m.type === "ack") { lastAck = Date.now(); status(); }
@@ -505,8 +533,8 @@
         try { window.open(location.href.split("#")[0].replace(/[?&]s=[^&#]*/, "") + "#slide", "deck-slide-" + cfg.channel, "popup,width=1280,height=720"); } catch (e) {}
         post({ type: "hello" }); setTimeout(status, 1500);
       });
-      if (ui.go) ui.go.addEventListener("click", function () { if (tm.at) { tm.acc += (Date.now() - tm.at) / 1000; tm.at = null; } else tm.at = Date.now(); tick(); });
-      if (ui.reset) ui.reset.addEventListener("click", function () { tm = { acc: 0, at: null }; tick(); });
+      if (ui.go) ui.go.addEventListener("click", function () { if (tm.at) { tm.acc += (Date.now() - tm.at) / 1000; tm.at = null; } else tm.at = Date.now(); tick(); broadcast(); });
+      if (ui.reset) ui.reset.addEventListener("click", function () { tm = { acc: 0, at: null }; tick(); broadcast(); });
       document.addEventListener("keydown", function (e) {
         if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.ctrlKey || e.metaKey || e.altKey) return;
         var k = e.key, nav = null;
@@ -522,7 +550,7 @@
         }
       });
       if (mode === "presenter") { setInterval(tick, 250); setInterval(status, 2500); status(); }
-      if (mode === "slide") { post({ type: "hello" }); setInterval(function () { post({ type: gotSync ? "ack" : "hello" }); }, 2500); }
+      if (mode === "slide") { setInterval(planBars, 500); post({ type: "hello" }); setInterval(function () { post({ type: gotSync ? "ack" : "hello" }); }, 2500); }
       window.addEventListener("hashchange", function () { location.reload(); });
     }
   }

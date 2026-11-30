@@ -86,6 +86,18 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: va
 .dk-inner .dk-callout .dk-big { max-width: 22ch; }
 .dk-inner .dk-small { font-size: 26px; color: var(--stage-dim); }
 
+/* the plan bar along the bottom of the slide (see addPlanBar in deck.js): one segment per planned slide, the lit stretch is the current
+   slide, the marker is the real clock, the green or red part between them says ahead or behind */
+.dk-frame { position: relative; }
+.dk-pbar { position: absolute; left: 0; right: 0; bottom: 0; height: 1.3%; min-height: 6px; pointer-events: none; z-index: 5; }
+.dk-pbg { display: flex; height: 100%; background: color-mix(in srgb, var(--stage-fg) 9%, transparent); }
+.dk-pseg { min-width: 0; border-right: 2px solid var(--stage); }
+.dk-pfill, .dk-pcur, .dk-pgap { position: absolute; top: 0; bottom: 0; left: 0; width: 0; }
+.dk-pfill { background: color-mix(in srgb, var(--stage-fg) 38%, transparent); }
+.dk-pcur { background: var(--stage-hi); opacity: .7; }
+.dk-pahead { background: #7fd8a0; } .dk-pbehind { background: var(--stage-bad); }
+.dk-pmark { position: absolute; top: -45%; bottom: 0; width: 3px; margin-left: -1px; background: var(--stage-fg); border-radius: 1px; }
+
 /* pictures. A figure in the text flow: <figure class="dk-fig"><img alt="…"><figcaption>…</figcaption></figure>.
    A picture layer that keeps the layout of an original slide: <div class="dk-canvas"> with <figure class="dk-pic"
    style="left:%;top:%;width:%;height:%"> children, positioned on the whole 1280x720 slide (margins included) and not

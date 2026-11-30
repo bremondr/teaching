@@ -113,6 +113,14 @@ figure: `<figure class="dk-fig"><img src="assets/x.webp" alt="â€¦"><figcaption>â
 panel of the presenter's own under the controls. Nothing of it is shown on the slides or in the projector window. The lecture uses it for
 the pairing of a second computer (`DeckBoard.mount(box, ctx, { pairOnly: true, free: true })`).
 
+## The plan bar
+
+When slides have `min` (planned minutes), a thin strip runs along the bottom of the slide in the presenter view and in the projector window
+(the plain view shows the position only). It has one segment per planned slide, its width the slide's minutes. Everything before the current
+slide is filled and the current slide's own stretch is lit. The white marker is the presenter clock (Start in the Clock card; the projector
+window follows it). A **green** part between the marker and the lit stretch means ahead of the plan, a **red** part means behind. Slides without
+`min` have no segment, and a deck with no minutes shows no bar.
+
 ## Countdown
 
 `<div class="dk-timer" data-seconds="900"></div>` in a Markdown or body slide becomes a large clock with Start, Reset and

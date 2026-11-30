@@ -67,7 +67,7 @@ team's prototype: every team keeps its own.
 
 The deck is static: no build step and no server code. Open `workshops/redesign-lab/` on the published site, or run
 `python3 -m http.server` in the repo root and open `http://localhost:8000/workshops/redesign-lab/`. Add `#presenter` for
-the presenter view on your laptop (notes, next slide, timer, plan clock, button for the projector window).
+the presenter view on your laptop (notes, next slide, timer, plan clock, button for the projector window). The slides carry a thin plan bar along the bottom: the current slide and, once the clock is started, ahead (green) or behind (red).
 Keys: arrows, space, `Home`/`End`, `F` fullscreen, `L` language.
 
 The kinds slide reads the deal made in the lecture (it is kept in the browser for 12 hours), so the tables keep their

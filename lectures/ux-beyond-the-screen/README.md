@@ -58,7 +58,7 @@ The minutes in `content.js` add up to 90. The presenter view shows the plan cloc
 
 Open the page (`./`) from the published site or any local web server (`python3 -m http.server` in the repo root, then
 `http://localhost:8000/lectures/ux-beyond-the-screen/`). Add `#presenter` for the presenter view: notes, next slide, timer,
-plan clock and a button that opens the projector window. Keys: arrows, space and page keys move, `Home` and `End` jump,
+plan clock and a button that opens the projector window. A thin plan bar along the bottom of the slides shows the 90 minutes, the current slide and, once the clock is started, whether you are ahead (green) or behind (red). Keys: arrows, space and page keys move, `Home` and `End` jump,
 `F` is fullscreen, `L` switches language. See `shared/deck/README.md`.
 
 **Touch screen.** The deck is meant to run on a touch device such as a Surface. The sorting game, the whiteboard and
