@@ -33,7 +33,7 @@ Czech and English in the same deck (Czech is the default, switch with `L`).
 | 3 + 2 | Six steps, pick a brief | The process; each pair picks one of three small briefs (lunch, waking up, getting to school) |
 | 4 + 2 + 3 + 1 + 4 + 4 + 3 | Understand, define, sketch, decide, prototype, validate, back to the loop | Pairs design for each other, a clock for each step, ending with who changed their mind |
 | 4 | Stretch | A real break with a clock |
-| 3 + 4 + 2 | Real examples, group them, deal | 22 examples of non-screen interfaces; hands up for those used; the presenter groups them on the whiteboard; each table is dealt one of seven kinds |
+| 3 + 4 + 2 | Real examples: the vote, group them, deal | 22 examples of non-screen interfaces. A counting board: tap a card once for each raised hand, then sort by votes (animated, top three marked). The votes appear on the example notes of the whiteboard, where the presenter groups them; each table is dealt one of seven kinds |
 | 7 + 8 | Interface autopsy, show and tell | Each table takes apart a real product of its kind with four questions, then one minute each |
 | 3 | What we found | What works and what fails across kinds, on the whiteboard |
 | 5 | Building is cheap now | Who built with AI, who tested it? Voice and chat interfaces have no menu |
@@ -49,7 +49,7 @@ The minutes in `content.js` add up to 90. The presenter view shows the plan cloc
 | `README.md` | This page |
 | `index.html` | Opens the deck with the shared slide engine |
 | `content.js` | All the words: slides, minutes, speaker notes, in both languages, plus the 22 examples and the six sorting statements |
-| `../../shared/deck/widgets.js` | The card dealer and the touch sorting game |
+| `../../shared/deck/widgets.js` | The card dealer, the touch sorting game and the vote counting board |
 | `../../shared/deck/board.js`, `board.html` | The whiteboard, and the page for a second computer |
 | `../../assets/vendor/qrcode.js`, `jsQR.js` | Draw and read the QR codes of the pairing (MIT, Apache 2.0, licences beside them) |
 | `../../shared/deck/modalities.js` | The seven interface kinds (shared with the redesign lab) |

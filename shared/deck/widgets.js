@@ -165,5 +165,75 @@
     return function () { if (bc) bc.close(); };
   }
 
-  window.DeckWidgets = { dealer: dealer, sorter: sorter, shuffle: shuffle, pick: pick };
+  /* voter: a counting board for a show of hands. Every item is a big card; tap it once for each raised hand. Bars grow with
+   * the count, "Sort by votes" moves the cards into ranking order with an animation and marks the top three. Undo takes
+   * back the last tap. Every window of the deck is live and follows the others. Counts are kept in this browser (12 hours),
+   * and DeckWidgets.readVotes(key) gives them to another slide.
+   * opts.key, opts.heading {en,cs}, opts.hint {en,cs}, opts.items [{id, mark, text:{en,cs}}] */
+  function readVotes(key) { var v = readDeal("dk-vote:" + key, true); return (v && v.c) || {}; }
+  function voter(box, ctx, opts) {
+    var lang = ctx.lang === "cs" ? "cs" : "en", items = opts.items, key = "dk-vote:" + opts.key;
+    var T = lang === "cs" ? { votes: "Hlasů", sort: "Seřadit podle hlasů", orig: "Původní pořadí", undo: "Zpět", reset: "Znovu", sure: "Opravdu?" }
+                          : { votes: "Votes", sort: "Sort by votes", orig: "Original order", undo: "Undo", reset: "Reset", sure: "Sure?" };
+    var st = { c: {}, sorted: false, last: [] };
+    if (!ctx.preview) { var sv = readDeal(key, true); if (sv && sv.c) st = sv; }
+    var bc = null; if (!ctx.preview) { try { bc = new BroadcastChannel(key); } catch (e) {} }
+    function save() {
+      if (ctx.preview) return;
+      try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), st: st, dealt: [], pile: [] })); } catch (e) {}
+      if (bc) try { bc.postMessage({ st: st }); } catch (e) {}
+    }
+    if (opts.heading) box.appendChild(el("h2", "", pick(opts.heading, lang)));
+    var top = el("div", "dk-row"); top.style.cssText = "margin:8px 0 10px;gap:12px;align-items:center";
+    var total = el("span", "", ""); total.style.cssText = "font-family:var(--font-display);font-size:34px;font-weight:700;min-width:5.5em";
+    var hint = el("span", "dk-small", pick(opts.hint, lang)); hint.style.flex = "1 1 auto";
+    var bSort = el("button", "", T.sort), bUndo = el("button", "", T.undo), bReset = el("button", "", T.reset);
+    bSort.id = "vote-sort"; bUndo.id = "vote-undo"; bReset.id = "vote-reset";
+    top.appendChild(total); top.appendChild(hint); if (!ctx.preview) { top.appendChild(bSort); top.appendChild(bUndo); top.appendChild(bReset); }
+    var grid = el("div", ""); grid.style.cssText = "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;flex-shrink:0";
+    box.appendChild(top); box.appendChild(grid);
+    var els = {};
+    items.forEach(function (it) {
+      var c = el("div", ""); c.dataset.vote = it.id;
+      c.style.cssText = "position:relative;overflow:hidden;border:3px solid var(--stage-dim);border-radius:12px;padding:5px 12px;font-size:23px;line-height:1.15;cursor:pointer;touch-action:manipulation;user-select:none;display:flex;gap:10px;align-items:center;min-height:46px;background:color-mix(in srgb,var(--stage-fg) 7%,var(--stage))";
+      var bar = el("div", ""); bar.style.cssText = "position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--stage-hi) 38%,transparent);transition:width .35s ease;z-index:0";
+      var rank = el("span", ""); rank.style.cssText = "position:relative;z-index:1;font-family:var(--font-display);font-weight:700;color:var(--stage-hi);min-width:1em;display:none";
+      var txt = el("span", "", (it.mark ? it.mark + " " : "") + pick(it.text, lang)); txt.style.cssText = "position:relative;z-index:1;flex:1 1 auto;min-width:0";
+      var n = el("span", ""); n.style.cssText = "position:relative;z-index:1;font-family:var(--font-display);font-weight:700;font-size:30px;min-width:1.2em;text-align:right";
+      c.appendChild(bar); c.appendChild(rank); c.appendChild(txt); c.appendChild(n); grid.appendChild(c);
+      els[it.id] = { c: c, bar: bar, rank: rank, n: n };
+      if (!ctx.preview) c.addEventListener("click", function () {
+        st.c[it.id] = (st.c[it.id] || 0) + 1; st.last.push(it.id); save(); update(false);
+        try { c.animate([{ transform: "scale(1)" }, { transform: "scale(1.05)" }, { transform: "scale(1)" }], { duration: 220 }); } catch (e) {}
+      });
+    });
+    function update(animate) {
+      var scale = box.offsetWidth ? box.getBoundingClientRect().width / box.offsetWidth : 1, before = {};
+      if (animate) items.forEach(function (it) { var r = els[it.id].c.getBoundingClientRect(); before[it.id] = [r.left, r.top]; });
+      var order = items.map(function (it, i) { return { it: it, i: i, v: st.c[it.id] || 0 }; });
+      if (st.sorted) order.sort(function (a, b) { return b.v - a.v || a.i - b.i; });
+      var max = Math.max.apply(null, order.map(function (o) { return o.v; }).concat([1])), sum = 0;
+      order.forEach(function (o, rank) {
+        var e = els[o.it.id]; sum += o.v; grid.appendChild(e.c);
+        e.n.textContent = o.v ? String(o.v) : ""; e.bar.style.width = (o.v / max * 100) + "%";
+        var top3 = st.sorted && o.v > 0 && rank < 3; e.rank.style.display = top3 ? "inline" : "none"; e.rank.textContent = top3 ? String(rank + 1) : "";
+        e.c.style.borderColor = top3 ? "var(--stage-hi)" : (o.v ? "var(--stage-fg)" : "var(--stage-dim)");
+      });
+      grid.style.gridAutoFlow = st.sorted ? "row" : "column"; grid.style.gridTemplateRows = st.sorted ? "none" : "repeat(" + Math.ceil(items.length / 3) + ", auto)";
+      total.textContent = T.votes + ": " + sum; bSort.textContent = st.sorted ? T.orig : T.sort; bUndo.disabled = !st.last.length;
+      if (animate) items.forEach(function (it) { var e = els[it.id].c, r = e.getBoundingClientRect(), b = before[it.id]; if (!b) return; var dx = (b[0] - r.left) / scale, dy = (b[1] - r.top) / scale; if (dx || dy) { try { e.animate([{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)" }); } catch (x) {} } });
+    }
+    bSort.addEventListener("click", function () { st.sorted = !st.sorted; save(); update(true); });
+    bUndo.addEventListener("click", function () { var id = st.last.pop(); if (id) { st.c[id] = Math.max(0, (st.c[id] || 0) - 1); save(); update(false); } });
+    var sureT = null;
+    bReset.addEventListener("click", function () {
+      if (bReset.dataset.sure) { clearTimeout(sureT); delete bReset.dataset.sure; bReset.textContent = T.reset; st = { c: {}, sorted: false, last: [] }; save(); update(true); }
+      else { bReset.dataset.sure = "1"; bReset.textContent = T.sure; sureT = setTimeout(function () { delete bReset.dataset.sure; bReset.textContent = T.reset; }, 3000); }
+    });
+    if (bc) bc.onmessage = function (m) { if (m.data && m.data.st) { var was = st.sorted; st = m.data.st; update(was !== st.sorted); } };
+    update(false);
+    return function () { clearTimeout(sureT); if (bc) bc.close(); };
+  }
+
+  window.DeckWidgets = { dealer: dealer, sorter: sorter, voter: voter, readVotes: readVotes, shuffle: shuffle, pick: pick };
 })();

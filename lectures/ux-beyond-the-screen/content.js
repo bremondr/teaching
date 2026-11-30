@@ -31,15 +31,12 @@
     ["🕶️", "AR glasses", "AR brýle"], ["🎙️", "Voice assistant in the phone", "Hlasový asistent v telefonu"], ["🦶", "Car boot opened by a kick", "Kufr auta otevřený kopnutím"],
     ["📷", "Parking barrier with a camera", "Závora s kamerou"], ["📿", "Fitness band that vibrates", "Fitness náramek, který vibruje"], ["🔊", "Light that turns red when it is loud", "Světlo, které zčervená při hluku"]
   ];
-  var SEED = EXAMPLES.map(function (e) { return { text: { en: e[0] + " " + e[1], cs: e[0] + " " + e[2] }, c: "hi" }; });
-
-  function examplesGrid(box, ctx) {
-    var lang = ctx.lang === "cs" ? "cs" : "en", h = document.createElement("h2");
-    h.textContent = lang === "cs" ? "Co z toho jste použili?" : "Which of these have you used?"; box.appendChild(h);
-    var g = document.createElement("div"); g.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:6px 28px;margin-top:12px;grid-auto-flow:column;grid-template-rows:repeat(8,auto)";
-    EXAMPLES.forEach(function (e) { var d = document.createElement("div"); d.style.cssText = "font-size:25px;line-height:1.2"; d.textContent = e[0] + " " + (lang === "cs" ? e[2] : e[1]); g.appendChild(d); });
-    box.appendChild(g);
-    var p = document.createElement("p"); p.className = "dk-small"; p.style.marginTop = "12px"; p.textContent = lang === "cs" ? "Zvedněte ruku u každého, co jste tento týden použili." : "Hands up for every one you used this week."; box.appendChild(p);
+  var VOTE_ITEMS = EXAMPLES.map(function (e, i) { return { id: "e" + i, mark: e[0], text: { en: e[1], cs: e[2] } }; });
+  // The notes for the grouping board are made when the board opens, so that the votes just counted are on them.
+  function seedWithVotes() {
+    var v = window.DeckWidgets.readVotes("mvt-examples");
+    return EXAMPLES.map(function (e, i) { var n = v["e" + i] || 0, tail = n ? " · " + n + "×" : "";
+      return { text: { en: e[0] + " " + e[1] + tail, cs: e[0] + " " + e[2] + tail }, c: n ? "hi" : "dim" }; });
   }
 
   var SORT_ZONES = [{ id: "ui", label: L("UI", "UI") }, { id: "both", label: L("Both", "Obojí") }, { id: "ux", label: L("UX only", "Jen UX") }];
@@ -162,14 +159,17 @@
       body: L('<h2>Stretch</h2><p>Four minutes. Stand up, talk, get water.</p>' + timer(240), '<h2>Protáhněte se</h2><p>Čtyři minuty. Vstaňte, popovídejte si, napijte se.</p>' + timer(240)),
       notes: notes(["A real break. Move on only when the clock is at zero. If the session is behind, shorten to two minutes rather than skip it."], ["Skutečná pauza. Pokračujte, až když odpočet dojde na nulu. Je-li lekce za plánem, zkraťte na dvě minuty, ale nevynechávejte ji."]) },
 
-    { id: "ex-intro", min: 3, kicker: K.beyond, title: L("Real examples", "Skutečné příklady"), render: examplesGrid,
-      notes: notes(["Do not say the word ‘kinds’ yet. Read the examples out, one or two words each, and ask for hands: who used this in the last week? Voice, watches and the ticket machine usually win, VR and ambient lose.",
-                    "Ask for one more example from the room that is not on the list; add it on the next slide’s board."],
-                   ["Zatím neříkejte slovo „druhy“. Přečtěte příklady nahlas, každý dvěma slovy, a ptejte se na ruce: kdo to použil tento týden? Obvykle vyhrávají hlas, hodinky a automat na jízdenky, prohrávají VR a okolní rozhraní.",
-                    "Zeptejte se na jeden další příklad z místnosti, který na seznamu není; přidáte ho na tabuli na dalším slidu."]) },
+    { id: "ex-intro", min: 3, kicker: K.beyond, title: L("Real examples: the vote", "Skutečné příklady: hlasování"),
+      render: function (box, ctx) { return window.DeckWidgets.voter(box, ctx, { key: "mvt-examples", items: VOTE_ITEMS, heading: L("Which of these have you used?", "Co z toho jste použili?"), hint: L("Tap once for every raised hand", "Klepněte jednou za každou zvednutou ruku") }); },
+      notes: notes(["Do not say the word ‘kinds’ yet. Read the examples out, one by one, ask ‘who used this in the last week?’ and tap the card once for every raised hand (count aloud, or have a student tap). The bars grow as you go. Undo takes back the last tap; it works on the Surface and in either window.",
+                    "When you are through, press ‘Sort by votes’: the cards move into ranking order and the top three are marked. Voice, watches and the ticket machine usually win, VR and ambient lose. The votes are carried to the next slide, where they appear on the example notes (for example ‘· 14×’).",
+                    "Phones are not needed: this counts hands. Ask for one more example from the room that is not on the list; add it on the next slide’s board."],
+                   ["Zatím neříkejte slovo „druhy“. Čtěte příklady jeden po druhém, ptejte se „kdo to použil tento týden?“ a za každou zvednutou ruku klepněte jednou na kartu (můžete počítat nahlas, nebo nechat klepat studenta). Sloupce rostou. „Zpět“ vezme poslední klepnutí zpět; funguje na Surface i v obou oknech.",
+                    "Až skončíte, stiskněte „Seřadit podle hlasů“: karty se animovaně přeskládají do pořadí a první tři se označí. Obvykle vyhrávají hlas, hodinky a automat na jízdenky, prohrávají VR a okolní rozhraní. Hlasy se přenesou na další slide, kde se objeví na papírcích s příklady (například „· 14×“).",
+                    "Telefony nejsou potřeba: počítají se ruce. Zeptejte se na jeden další příklad z místnosti, který na seznamu není; přidáte ho na tabuli na dalším slidu."]) },
 
     { id: "ex-group", min: 4, kicker: K.beyond, title: L("Group them", "Seskupte je"),
-      render: function (box, ctx) { return window.DeckBoard.mount(box, ctx, { key: "groups", seed: SEED, seedCols: 6, small: true }); },
+      render: function (box, ctx) { return window.DeckBoard.mount(box, ctx, { key: "groups", seed: seedWithVotes, seedCols: 6, small: true }); },
       notes: notes(["Now you group the 22 notes on the Surface: ask the room ‘what belongs together, and why?’ and drag the notes into groups. Draw a circle around a group with the pen and write its name on a note. Expect the room to find roughly these kinds: watches and wearables, special devices (ATM, ticket machine, self-checkout), VR and AR, voice, gesture, tangible (dials, figurines, mixing desk), ambient (light and glow). If the room finds a different split, use theirs and say where it differs.",
                     "Tip: the same board is on the second computer too. A student can come to the Surface, or you can group from your seat."],
                    ["Teď seskupíte 22 papírků na Surface: zeptejte se místnosti „co patří k sobě a proč?“ a přetahujte papírky do skupin. Perem kolem skupiny nakreslete kruh a napište její název na papírek. Čekejte zhruba tyto druhy: hodinky a nositelná zařízení, speciální zařízení (bankomat, automat na jízdenky, samoobslužná pokladna), VR a AR, hlas, gesta, hmatatelné (kolečka, figurky, mixážní pult), okolní (světlo a záře). Pokud místnost najde jiné členění, použijte její a řekněte, v čem se liší.",

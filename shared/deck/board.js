@@ -149,7 +149,8 @@
     if (opts.small) wrap.classList.add("dkb-small");
     var tool = "pen", color = "ink", mine = [], drawing = null, pendingNote = null, ctx2 = cv.getContext("2d");
     // seed notes once, on the first mount of this key (deterministic ids, so every window agrees)
-    if (opts.seed && !b.seeded && !b.ops.length) {
+    if (opts.seed && !b.seeded && !b.ops.length && !preview) {   // not in the small preview: the seed may depend on what happened on the slides before
+      if (typeof opts.seed === "function") opts.seed = opts.seed();
       b.seeded = true;
       opts.seed.forEach(function (n, i) { var cols = opts.seedCols || Math.ceil(Math.sqrt(opts.seed.length * 2.4)), cx = i % cols, cy = Math.floor(i / cols), rows = Math.ceil(opts.seed.length / cols);
         apply(b, { id: "seed-" + key + "-" + i, t: "note", x: n.x != null ? n.x : 12 + cx * ((W - 24) / cols), y: n.y != null ? n.y : 10 + cy * ((H - 70) / rows), text: pick(n.text || n, lang), c: n.c || "hi" }); });
