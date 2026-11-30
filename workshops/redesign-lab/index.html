@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign lab</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../shared/deck/deck.css">
+</head>
+<body style="margin:0">
+<div id="deck"></div>
+<script src="../../shared/deck/deck.js"></script>
+<script src="../../shared/deck/widgets.js"></script>
+<script src="../../shared/deck/modalities.js"></script>
+<script src="content.js"></script>
+<script>
+  // Facilitation deck in two languages. Slides are JS objects (content.js): minutes feed the plan clock, timers and the
+  // card dealer are part of the slides. Add #presenter to the address for the presenter view.
+  Deck.start({ title: "Redesign lab", channel: "redesign-lab", langs: ["en", "cs"], lang: "cs", anchor: "top", slides: LAB_SLIDES, presenterTools: LAB_PRESENTER_TOOLS });
+</script>
+</body>
+</html>

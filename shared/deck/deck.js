@@ -235,6 +235,7 @@
     deckChannel = cfg.channel;
     var root = typeof cfg.root === "string" ? document.querySelector(cfg.root) : cfg.root;
     root.classList.add("dk-root");
+    if (cfg.anchor === "top") root.classList.add("dk-anchor-top");
     root.textContent = "";
     root.appendChild(el("div", "dk-loading", "Loading…"));
     var q = new URLSearchParams(location.search);
@@ -256,7 +257,7 @@
     var lang = [q.get("lang"), stored, cfg.lang, cfg.langs[0]].filter(function (l) { return l && cfg.langs.indexOf(l) >= 0; })[0];
     var S = { seq: [], si: 0 };
     var CID = Math.random().toString(36).slice(2, 8), chan = null, lastId = "", lastAck = 0, gotSync = false, bcT = null;
-    var tm = { acc: 0, at: null };
+    var tm = { acc: 0, at: null }, clockSnap = null;   // clockSnap: the presenter clock as the projector window last heard it
     var ui = {};
 
     var source;
@@ -288,7 +289,7 @@
       var box = stage.slideEl; box.textContent = ""; box.lang = lang;
       var inner = el("div", "dk-inner"); box.appendChild(inner);
       if (!s) return;
-      var content = el("div", "dk-fit"); inner.appendChild(content);   // everything of the slide, kept inside the margins
+      var content = el("div", "dk-fit" + (s.center ? " dk-center" : "")); inner.appendChild(content);   // everything of the slide, kept inside the margins
       var kick = loc(s.kicker, lang, cfg.langs);
       if (kick) content.appendChild(el("div", "dk-kick", kick));
       var cleanups = [];
@@ -340,17 +341,42 @@
       var a = pill("a", "Exit"); a.href = cfg.exit ? new URL(cfg.exit, location.href).href : HUB; a.title = "Leave the slides";
       return a;
     }
+    // The plan bar: a thin strip along the bottom of the slide. One segment per planned slide (width = its minutes), filled up to the
+    // start of the current slide, the current slide's own stretch lit. The marker is the real clock: left of the lit stretch is ahead
+    // of the plan (green), right of it is behind (red). Shown in the presenter view and the projector window; the window without a clock
+    // shows the position only.
+    function addPlanBar(stage) {
+      var frame = stage.firstChild, bar = el("div", "dk-pbar"), bg = el("div", "dk-pbg"), parts = {};
+      ["fill", "cur", "gap", "mark"].forEach(function (k) { parts[k] = el("i", "dk-p" + k); });
+      bar.appendChild(bg); ["fill", "cur", "gap", "mark"].forEach(function (k) { bar.appendChild(parts[k]); }); frame.appendChild(bar);
+      parts.bar = bar; parts.bg = bg; (ui.pbars = ui.pbars || []).push(parts); return parts;
+    }
+    function planBars() {
+      if (!ui.pbars || !S.seq.length) return;
+      var tot = planTotal(), snap = mode === "presenter" ? tm : clockSnap, e = snap ? snap.acc + (snap.at ? (Date.now() - snap.at) / 1000 : 0) : 0;
+      ui.pbars.forEach(function (b) {
+        b.bar.hidden = !(tot > 0);
+        if (!(tot > 0)) return;
+        if (!b.built) { S.seq.forEach(function (sl) { if (sl.min > 0) { var d = el("div", "dk-pseg"); d.style.flex = String(sl.min); b.bg.appendChild(d); } }); b.built = true; }
+        var cs = planStart(S.si) / tot * 100, ce = (planStart(S.si) + (S.seq[S.si].min || 0) * 60) / tot * 100, pct = Math.min(100, e / tot * 100);
+        b.fill.style.width = cs + "%"; b.cur.style.left = cs + "%"; b.cur.style.width = Math.max(0, ce - cs) + "%";
+        var hasClock = !!snap && (e > 0 || snap.at), behind = pct > ce, ahead = pct < cs;
+        b.mark.hidden = !hasClock; b.mark.style.left = pct + "%";
+        b.gap.hidden = !hasClock || !(behind || ahead);
+        if (!b.gap.hidden) { b.gap.style.left = (ahead ? pct : ce) + "%"; b.gap.style.width = (ahead ? cs - pct : pct - ce) + "%"; b.gap.className = "dk-pgap " + (ahead ? "dk-pahead" : "dk-pbehind"); }
+      });
+    }
     function build() {
       root.textContent = "";
       var multi = cfg.langs.length > 1;
       if (mode === "slide") {
         root.classList.add("dk-slidewin");
-        ui.stage = makeStage(); root.appendChild(ui.stage);
+        ui.stage = makeStage(); root.appendChild(ui.stage); addPlanBar(ui.stage);
         return;
       }
       if (mode === "presenter") {
         var grid = el("div", "dk-pgrid"), left = el("div", "dk-pleft"), right = el("div", "dk-pright");
-        ui.stage = makeStage(); left.appendChild(ui.stage);
+        ui.stage = makeStage(); left.appendChild(ui.stage); addPlanBar(ui.stage);
         var r1 = el("div", "dk-row");
         ui.prev = pill("button", "◀ Back"); ui.next = pill("button", "Next ▶");
         ui.open = pill("button", "Open slide window"); ui.fs = pill("button", "Fullscreen preview");
@@ -361,6 +387,20 @@
         if (multi) { ui.langs = langButtons(); left.appendChild(ui.langs); }
         var looksRow = el("div", "dk-row"); lookButtons().forEach(function (b) { looksRow.appendChild(b); }); left.appendChild(looksRow);
         ui.status = el("div", "dk-status"); left.appendChild(ui.status);
+        if (cfg.presenterTools && cfg.presenterTools.length) {   // buttons that open a panel of the presenter's own, never shown on the slides
+          var trow = el("div", "dk-row"), tpanel = el("div", "dk-card"), tOpen = null, tClean = null, tBtns = [];
+          tpanel.hidden = true;
+          ui.closeTools = function () { if (tClean) { try { tClean(); } catch (e) {} tClean = null; } tOpen = null; tpanel.hidden = true; tpanel.textContent = ""; tBtns.forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); };
+          cfg.presenterTools.forEach(function (t) {
+            var b = pill("button", loc(t.label, lang, cfg.langs)); tBtns.push(b); trow.appendChild(b);
+            b.addEventListener("click", function () {
+              var was = tOpen === t; ui.closeTools(); if (was) return;
+              tOpen = t; tpanel.hidden = false; b.setAttribute("aria-pressed", "true");
+              var r = t.render(tpanel, { lang: lang, mode: "presenter", deck: api }); if (typeof r === "function") tClean = r;
+            });
+          });
+          left.appendChild(trow); left.appendChild(tpanel);
+        }
         var clock = el("div", "dk-card"), crow = el("div", "dk-row");
         ui.clock = el("div", "dk-clock", "0:00"); ui.go = pill("button", "Start"); ui.reset = el("button", "dk-mini", "Reset");
         ui.late = el("div", "dk-late"); ui.meter = el("div", "dk-meter"); ui.meter.appendChild(el("i"));
@@ -373,14 +413,14 @@
         ui.next2 = makeStage(); right.appendChild(ui.next2);
         var nc = el("div", "dk-card");
         nc.appendChild(el("div", "dk-label", "Notes are for your own screen. Do not project them."));
-        ui.notes = el("div", "dk-notes"); nc.appendChild(ui.notes); right.appendChild(nc);
+        ui.notes = el("div", "dk-notes"); nc.appendChild(ui.notes); right.appendChild(nc); ui.notesCard = nc;
         var oc = el("div", "dk-card"); oc.appendChild(el("h3", "dk-h", "Slides"));
         ui.outline = el("div", "dk-outline"); oc.appendChild(ui.outline); right.appendChild(oc);
         grid.appendChild(left); grid.appendChild(right); root.appendChild(grid);
         return;
       }
       var view = el("div", "dk-view");
-      ui.stage = makeStage(); view.appendChild(ui.stage);
+      ui.stage = makeStage(); view.appendChild(ui.stage); addPlanBar(ui.stage);
       var bar = el("div", "dk-bar");
       ui.prev = pill("button", "◀", "Previous slide"); ui.next = pill("button", "▶", "Next slide");
       bar.appendChild(ui.prev); bar.appendChild(ui.next);
@@ -422,9 +462,12 @@
           var b = el("button", "", (i + 1) + ". " + title(x, i)); if (i === S.si) b.setAttribute("aria-current", "true");
           b.addEventListener("click", function () { goIndex(i); }); ui.outline.appendChild(b);
         });
-        var cur = ui.outline.querySelector("[aria-current]"); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest" });
+        var cur = ui.outline.querySelector("[aria-current]");   // scroll the outline itself, never the whole page
+        if (cur) { var o = ui.outline, t = cur.offsetTop, h = cur.offsetHeight; if (t < o.scrollTop) o.scrollTop = t; else if (t + h > o.scrollTop + o.clientHeight) o.scrollTop = t + h - o.clientHeight; }
+        if (ui.notesCard) ui.notesCard.scrollTop = 0;
         tick();
       }
+      planBars();
       document.documentElement.lang = lang;
       if (mode === "view") { try { var u = new URL(location.href); u.searchParams.set("s", s.id); history.replaceState(null, "", u); } catch (e) {} }
     }
@@ -434,6 +477,7 @@
     }
     function go(d) { goIndex(S.si + d); }
     function setLang(l) {
+      if (ui.closeTools) ui.closeTools();
       if (cfg.langs.indexOf(l) < 0 || l === lang) return;
       lang = l; try { localStorage.setItem("deck-lang:" + cfg.channel, l); } catch (e) {}
       renderAll(); broadcast();
@@ -441,6 +485,7 @@
     // ----- timer (presenter) -----
     function tick() {
       if (mode !== "presenter" || !ui.clock) return;
+      planBars();
       var e = elapsed(); ui.clock.textContent = fmt(e); ui.go.textContent = tm.at ? "Pause" : "Start";
       var tot = planTotal();
       if (tot > 0) {
@@ -452,7 +497,7 @@
     }
 
     // ----- presenter and slide window sync -----
-    function model() { return { id: S.seq[S.si].id, lang: lang, slides: slidesAreLight() ? "light" : "dark" }; }
+    function model() { return { id: S.seq[S.si].id, lang: lang, slides: slidesAreLight() ? "light" : "dark", clock: { acc: tm.acc, at: tm.at } }; }
     function post(msg) {
       msg.id = CID + ":" + Date.now() + ":" + Math.random().toString(36).slice(2, 6);
       if (chan) { try { chan.postMessage(msg); } catch (e) {} }
@@ -467,6 +512,7 @@
         if (cfg.langs.indexOf(m.model.lang) >= 0) lang = m.model.lang;
         if (m.model.slides === "light" || m.model.slides === "dark") docEl.setAttribute("data-slides", m.model.slides);
         if (i >= 0) S.si = i;
+        if (m.model.clock) clockSnap = m.model.clock;
         renderAll(); post({ type: "ack" });
       } else if (mode === "presenter" && m.type === "hello") { post({ type: "sync", model: model() }); lastAck = Date.now(); status(); }
       else if (mode === "presenter" && m.type === "ack") { lastAck = Date.now(); status(); }
@@ -490,8 +536,8 @@
         try { window.open(location.href.split("#")[0].replace(/[?&]s=[^&#]*/, "") + "#slide", "deck-slide-" + cfg.channel, "popup,width=1280,height=720"); } catch (e) {}
         post({ type: "hello" }); setTimeout(status, 1500);
       });
-      if (ui.go) ui.go.addEventListener("click", function () { if (tm.at) { tm.acc += (Date.now() - tm.at) / 1000; tm.at = null; } else tm.at = Date.now(); tick(); });
-      if (ui.reset) ui.reset.addEventListener("click", function () { tm = { acc: 0, at: null }; tick(); });
+      if (ui.go) ui.go.addEventListener("click", function () { if (tm.at) { tm.acc += (Date.now() - tm.at) / 1000; tm.at = null; } else tm.at = Date.now(); tick(); broadcast(); });
+      if (ui.reset) ui.reset.addEventListener("click", function () { tm = { acc: 0, at: null }; tick(); broadcast(); });
       document.addEventListener("keydown", function (e) {
         if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.ctrlKey || e.metaKey || e.altKey) return;
         var k = e.key, nav = null;
@@ -507,7 +553,7 @@
         }
       });
       if (mode === "presenter") { setInterval(tick, 250); setInterval(status, 2500); status(); }
-      if (mode === "slide") { post({ type: "hello" }); setInterval(function () { post({ type: gotSync ? "ack" : "hello" }); }, 2500); }
+      if (mode === "slide") { setInterval(planBars, 500); post({ type: "hello" }); setInterval(function () { post({ type: gotSync ? "ack" : "hello" }); }, 2500); }
       window.addEventListener("hashchange", function () { location.reload(); });
     }
   }

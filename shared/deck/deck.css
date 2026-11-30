@@ -86,6 +86,26 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: va
 .dk-inner .dk-callout .dk-big { max-width: 22ch; }
 .dk-inner .dk-small { font-size: 26px; color: var(--stage-dim); }
 
+/* Top-anchored slides (Deck.start({ anchor: "top" })): the kicker and the title block sit at the same place on every slide instead of being
+   centred with the content, so nothing jumps when you go from slide to slide. A slide may opt back into centring with `center: true`;
+   slides built around a big callout are always centred below the pinned kicker. */
+.dk-anchor-top .dk-fit { justify-content: flex-start; padding-top: 46px; }
+.dk-anchor-top .dk-kick { position: absolute; left: 0; top: 0; }
+.dk-anchor-top .dk-fit.dk-center, .dk-anchor-top .dk-fit:has(.dk-callout) { justify-content: center; padding-top: 0; }
+.dk-anchor-top .dk-inner .dk-cols { align-items: start; }
+
+/* the plan bar along the bottom of the slide (see addPlanBar in deck.js): one segment per planned slide, the lit stretch is the current
+   slide, the marker is the real clock, the green or red part between them says ahead or behind */
+.dk-frame { position: relative; }
+.dk-pbar { position: absolute; left: 0; right: 0; bottom: 0; height: 1.3%; min-height: 6px; pointer-events: none; z-index: 5; }
+.dk-pbg { display: flex; height: 100%; background: color-mix(in srgb, var(--stage-fg) 9%, transparent); }
+.dk-pseg { min-width: 0; border-right: 2px solid var(--stage); }
+.dk-pfill, .dk-pcur, .dk-pgap { position: absolute; top: 0; bottom: 0; left: 0; width: 0; }
+.dk-pfill { background: color-mix(in srgb, var(--stage-fg) 38%, transparent); }
+.dk-pcur { background: var(--stage-hi); opacity: .7; }
+.dk-pahead { background: #7fd8a0; } .dk-pbehind { background: var(--stage-bad); }
+.dk-pmark { position: absolute; top: -45%; bottom: 0; width: 3px; margin-left: -1px; background: var(--stage-fg); border-radius: 1px; }
+
 /* pictures. A figure in the text flow: <figure class="dk-fig"><img alt="…"><figcaption>…</figcaption></figure>.
    A picture layer that keeps the layout of an original slide: <div class="dk-canvas"> with <figure class="dk-pic"
    style="left:%;top:%;width:%;height:%"> children, positioned on the whole 1280x720 slide (margins included) and not
@@ -116,6 +136,7 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: va
 /* presenter view, after cook-a-game */
 .dk-pgrid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; align-items: start; padding: 16px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); max-width: 1400px; width: 100%; margin: 0 auto; }
 @media (max-width: 820px) { .dk-pgrid { grid-template-columns: minmax(0, 1fr); } }
+}
 .dk-pleft, .dk-pright { display: grid; gap: 10px; min-width: 0; align-content: start; }
 .dk-pleft .dk-stage { aspect-ratio: 16 / 9; width: 100%; flex: none; }
 .dk-pright .dk-stage { aspect-ratio: 16 / 9; width: 100%; flex: none; }
@@ -130,9 +151,21 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: va
 .dk-notes { font-size: .96rem; display: grid; gap: 8px; align-content: start; min-height: 90px; }
 .dk-notes > * { margin: 0; }
 .dk-notes ul, .dk-notes ol { padding-left: 1.1rem; }
+.dk-notes .dk-print { background: var(--accent-soft, #e6f0f1); border-left: 4px solid var(--ink); border-radius: 6px; padding: 6px 10px; }
 .dk-notes:empty::before { content: "No notes for this slide."; color: var(--muted); }
 .dk-outline { display: grid; gap: 2px; max-height: 30vh; overflow: auto; }
 .dk-outline button { font: inherit; text-align: left; border: 0; background: transparent; color: var(--fg); padding: 4px 8px; border-radius: 8px; cursor: pointer; }
 .dk-outline button:hover { background: var(--bg); }
 .dk-outline button[aria-current="true"] { background: var(--ink); color: var(--bg); }
+/* wide window: the presenter view is exactly as high as the window. The panels keep their places from slide to slide; long notes, the
+   outline and tool panels scroll inside their own column or card instead of pushing the page. */
+@media (min-width: 821px) {
+  .dk-pgrid { overflow: hidden; align-items: stretch; }
+  .dk-pleft, .dk-pright { height: 100%; min-height: 0; overflow: auto; align-content: start; }
+  .dk-pright { display: flex; flex-direction: column; }
+  .dk-pright > .dk-stage { flex: none; width: 78%; align-self: flex-start; }
+  .dk-pright > .dk-card:first-child { flex: none; }
+  .dk-pright > .dk-card:nth-last-child(2) { flex: 1 1 0; min-height: 110px; overflow: auto; }
+  .dk-pright > .dk-card:last-child { flex: none; }
+  .dk-outline { max-height: 13vh; position: relative; }
 @media (prefers-reduced-motion: reduce) { .dk-root * { transition: none !important; animation: none !important; } }

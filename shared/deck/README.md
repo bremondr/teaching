@@ -13,6 +13,9 @@ after its first run.
 | --- | --- |
 | `deck.js` | The engine and the Markdown slide parser |
 | `deck.css` | Styles, all prefixed `dk-`. The look is the one of `workshops/cook-a-game` (same tokens, pill buttons, cards, dark teal stage with yellow accents, light and dark page themes). Tokens such as `--ink`, `--stage` and `--stage-hi` can be overridden on `:root` by an item |
+| `widgets.js` | Interactive pieces for JS slides. `DeckWidgets.dealer(box, ctx, opts)` deals cards to table 1, 2, 3 ...; `DeckWidgets.sorter(box, ctx, opts)` is a touch and mouse sorting game with reveal; `DeckWidgets.voter(box, ctx, opts)` is a vote counting board (tap a card for each raised hand, animated ranking; `DeckWidgets.readVotes(key)` hands the counts to another slide). They follow between the presenter and projector windows. Load it after `deck.js` |
+| `board.js`, `board.html` | A whiteboard for a slide: pen, sticky notes, undo. `DeckBoard.mount(box, ctx, {key, seed, small})` draws it; windows of one computer follow each other, and another computer joins by a pairing code (WebRTC, no server), shown as a QR code and a link that open `board.html`; the answer can be scanned back with a camera. Needs `assets/vendor/qrcode.js` and `jsQR.js` |
+| `modalities.js` | The seven non-traditional interface kinds (watches, special devices, VR and AR, voice, gesture, tangible, ambient) as `window.UXModalities`, shared by the BI-MVT lecture and the redesign lab |
 | `fonts/` | Bricolage Grotesque and Source Sans 3, loaded by `deck.css` |
 | `example/` | A bilingual Markdown lecture, a JS workshop deck and a reusable exercise module |
 
@@ -103,6 +106,20 @@ figure: `<figure class="dk-fig"><img src="assets/x.webp" alt="â€¦"><figcaption>â
   when the alt text differs per language.
 - After adding pictures run `node scripts/audit_slides.js` on the item: the engine measures a slide again when a picture
   in the text flow loads.
+
+### Presenter tools
+
+`Deck.start({ ..., presenterTools: [{ id, label: {en, cs}, render: (box, ctx) => cleanup }] })` adds a button to the presenter view that opens a
+panel of the presenter's own under the controls. Nothing of it is shown on the slides or in the projector window. The lecture uses it for
+the pairing of a second computer (`DeckBoard.mount(box, ctx, { pairOnly: true, free: true })`) and for a print checklist (`DeckWidgets.printList(box, ctx, items)`: what is printed, how many copies, and at which slides it is used, with a jump link).
+
+## The plan bar
+
+When slides have `min` (planned minutes), a thin strip runs along the bottom of the slide in the presenter view and in the projector window
+(the plain view shows the position only). It has one segment per planned slide, its width the slide's minutes. Everything before the current
+slide is filled and the current slide's own stretch is lit. The white marker is the presenter clock (Start in the Clock card; the projector
+window follows it). A **green** part between the marker and the lit stretch means ahead of the plan, a **red** part means behind. Slides without
+`min` have no segment, and a deck with no minutes shows no bar.
 
 ## Countdown
 
