@@ -32,6 +32,30 @@
     ["📷", "Parking barrier with a camera", "Závora s kamerou"], ["📿", "Fitness band that vibrates", "Fitness náramek, který vibruje"], ["🔊", "Light that turns red when it is loud", "Světlo, které zčervená při hluku"]
   ];
   var VOTE_ITEMS = EXAMPLES.map(function (e, i) { return { id: "e" + i, mark: e[0], text: { en: e[1], cs: e[2] } }; });
+  // Photos for nine of the examples (Unsplash, free licence). Credits are shown on the slide and in the README.
+  var PHOTOS = [
+    { i: 0, f: "smartwatch", by: "Amanz", alt: L("A smartwatch on a wrist showing a notification", "Chytré hodinky na zápěstí s notifikací") },
+    { i: 1, f: "atm", by: "Ali Mkumbwa", alt: L("A hand pressing the keypad of an ATM", "Ruka mačkající klávesnici bankomatu") },
+    { i: 3, f: "vr-headset", by: "Jessica Lewis", alt: L("A boy wearing a VR headset", "Chlapec s VR headsetem na hlavě") },
+    { i: 4, f: "thermostat", by: "Dan LeFebvre", alt: L("A round thermostat on a wall showing 63", "Kulatý termostat na zdi ukazující 63") },
+    { i: 7, f: "ticket-machine", by: "ThaimaaOpas", alt: L("A ticket machine at a station", "Automat na jízdenky na nádraží") },
+    { i: 11, f: "smart-ring", by: "Andrey Matveev", alt: L("Fingers holding a black smart ring", "Prsty držící černý chytrý prsten") },
+    { i: 15, f: "mixing-desk", by: "James Kovin", alt: L("A mixing desk with faders and glowing buttons", "Mixážní pult s fadery a svítícími tlačítky") },
+    { i: 17, f: "voice-assistant", by: "Zulfugar Karimov", alt: L("A phone showing an AI assistant asking what it can help with", "Telefon s AI asistentem, který se ptá, s čím pomoci") },
+    { i: 20, f: "fitness-band", by: "Nikita Kostrykin", alt: L("A black fitness band with a small screen", "Černý fitness náramek s malým displejem") }
+  ];
+  function photoGallery(lang) {
+    var tile = "position:relative;overflow:hidden;border-radius:12px;background:var(--stage-dim);aspect-ratio:4/3;margin:0";
+    var cap = "position:absolute;left:0;right:0;bottom:0;padding:22px 12px 8px;font-size:26px;line-height:1.1;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.78))";
+    var h = PHOTOS.map(function (ph) {
+      return '<figure style="' + tile + '"><img src="' + ((window.PHOTO_DATA && window.PHOTO_DATA[ph.f]) || "assets/examples/" + ph.f + ".webp") + '" alt="' + ph.alt[lang].replace(/"/g, "&quot;") + '" style="width:100%;height:100%;object-fit:cover;display:block">' +
+        '<figcaption style="' + cap + '">' + EXAMPLES[ph.i][lang === "cs" ? 2 : 1] + '</figcaption></figure>';
+    }).join("");
+    h += '<div style="' + tile + ';display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;font-weight:700;padding:12px">' + (lang === "cs" ? "+ 13 dalších na dalším slidu" : "+ 13 more on the next slide") + '</div>';
+    var credit = (lang === "cs" ? "Fotografie: Unsplash, " : "Photos: Unsplash, ") + PHOTOS.map(function (ph) { return ph.by; }).join(", ");
+    return '<h2>' + (lang === "cs" ? "Skutečné příklady" : "Real examples") + '</h2><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px">' + h + '</div>' +
+      '<p style="margin:8px 0 0;font-size:16px;opacity:.7">' + credit + '</p>';
+  }
   // The notes for the grouping board are made when the board opens, so that the votes just counted are on them.
   function seedWithVotes() {
     var v = window.DeckWidgets.readVotes("mvt-examples");
@@ -192,7 +216,12 @@
       body: L('<h2>Stretch</h2><p>Four minutes. Stand up, talk, get water.</p>' + timer(240), '<h2>Protáhněte se</h2><p>Čtyři minuty. Vstaňte, popovídejte si, napijte se.</p>' + timer(240)),
       notes: notes(["A real break. Move on only when the clock is at zero. If the session is behind, shorten to two minutes rather than skip it."], ["Skutečná pauza. Pokračujte, až když odpočet dojde na nulu. Je-li lekce za plánem, zkraťte na dvě minuty, ale nevynechávejte ji."]) },
 
-    { id: "ex-intro", min: 3, kicker: K.beyond, title: L("Real examples: the vote", "Skutečné příklady: hlasování"),
+    { id: "ex-photos", min: 1, kicker: K.beyond, title: L("Real examples: the photos", "Skutečné příklady: fotky"),
+      body: L(photoGallery("en"), photoGallery("cs")),
+      notes: notes(["Do not name the kinds yet. Flip through the photos in one minute: ‘who has touched one of these?’ Nine of the 22 examples have a photo; the rest are on the next slide as names only. The photos are only here to wake the room up, the vote follows."],
+                   ["Zatím nepojmenovávejte typy. Za minutu projděte fotky: „kdo se něčeho z toho dotkl?“ Devět z 22 příkladů má fotku, zbytek je na dalším slidu jen jako názvy. Fotky slouží jen k probuzení sálu, hned potom následuje hlasování."]) },
+
+    { id: "ex-intro", min: 2, kicker: K.beyond, title: L("Real examples: the vote", "Skutečné příklady: hlasování"),
       render: function (box, ctx) { return window.DeckWidgets.voter(box, ctx, { key: "mvt-examples", items: VOTE_ITEMS, heading: L("Which of these have you used?", "Co z toho jste použili?"), hint: L("Tap once for every raised hand", "Klepněte jednou za každou zvednutou ruku") }); },
       notes: notes(["Do not say the word ‘kinds’ yet. Read the examples out, one by one, ask ‘who used this in the last week?’ and tap the card once for every raised hand (count aloud, or have a student tap). The bars grow as you go. Undo takes back the last tap; it works on the Surface and in either window.",
                     "When you are through, press ‘Sort by votes’: the cards move into ranking order and the top three are marked. Voice, watches and the ticket machine usually win, VR and ambient lose. The votes are carried to the next slide, where they appear on the example notes (for example ‘· 14×’).",
