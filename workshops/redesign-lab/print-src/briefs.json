@@ -47,7 +47,7 @@
       },
       "who": {
         "en": "A team that needs a room tonight at 18:00",
-        "cs": "Tým, který potřebuje dnes večer v 18:00 místnost"
+        "cs": "Tým, který potřebuje na dnešní večer od 18:00 místnost"
       },
       "wrong": {
         "en": "You cannot see which rooms are free, there is no confirmation, someone else walks in",
@@ -99,7 +99,7 @@
       },
       "wrong": {
         "en": "Logging in is slow, you do not know which printer has your job, the paper jams",
-        "cs": "Přihlášení je pomalé, nevíte, která tiskárna má vaši úlohu, a papír se zasekne"
+        "cs": "Přihlášení je pomalé, nevíte, která tiskárna má vaši tiskovou úlohu, a papír se zasekne"
       },
       "task": {
         "en": "Print one page and collect it",
@@ -195,7 +195,7 @@
       },
       "wrong": {
         "en": "A tiny screen, a code that does not scan, and you cannot tell which door has opened",
-        "cs": "Malý displej, kód, který se nenačte, a nepoznáte, které dvířka se otevřela"
+        "cs": "Malý displej, kód, který se nenačte, a nepoznáte, která dvířka se otevřela"
       },
       "task": {
         "en": "Collect your parcel",
@@ -319,7 +319,7 @@
       },
       "task": {
         "en": "Get a coffee and know it is coming",
-        "cs": "Získejte kávu a vězte, že už se dělá"
+        "cs": "Objednejte si kávu a poznejte, že se opravdu připravuje"
       }
     },
     {
@@ -335,7 +335,7 @@
       },
       "who": {
         "en": "A student arriving at midnight, hungry",
-        "cs": "Student, který přijde o půlnoci hladový"
+        "cs": "Hladový student, který přijde o půlnoci"
       },
       "wrong": {
         "en": "The codes are hard to read, the item gets stuck, there is no way to get the money back",
