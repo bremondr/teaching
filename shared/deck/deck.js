@@ -361,6 +361,20 @@
         if (multi) { ui.langs = langButtons(); left.appendChild(ui.langs); }
         var looksRow = el("div", "dk-row"); lookButtons().forEach(function (b) { looksRow.appendChild(b); }); left.appendChild(looksRow);
         ui.status = el("div", "dk-status"); left.appendChild(ui.status);
+        if (cfg.presenterTools && cfg.presenterTools.length) {   // buttons that open a panel of the presenter's own, never shown on the slides
+          var trow = el("div", "dk-row"), tpanel = el("div", "dk-card"), tOpen = null, tClean = null, tBtns = [];
+          tpanel.hidden = true;
+          ui.closeTools = function () { if (tClean) { try { tClean(); } catch (e) {} tClean = null; } tOpen = null; tpanel.hidden = true; tpanel.textContent = ""; tBtns.forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); };
+          cfg.presenterTools.forEach(function (t) {
+            var b = pill("button", loc(t.label, lang, cfg.langs)); tBtns.push(b); trow.appendChild(b);
+            b.addEventListener("click", function () {
+              var was = tOpen === t; ui.closeTools(); if (was) return;
+              tOpen = t; tpanel.hidden = false; b.setAttribute("aria-pressed", "true");
+              var r = t.render(tpanel, { lang: lang, mode: "presenter", deck: api }); if (typeof r === "function") tClean = r;
+            });
+          });
+          left.appendChild(trow); left.appendChild(tpanel);
+        }
         var clock = el("div", "dk-card"), crow = el("div", "dk-row");
         ui.clock = el("div", "dk-clock", "0:00"); ui.go = pill("button", "Start"); ui.reset = el("button", "dk-mini", "Reset");
         ui.late = el("div", "dk-late"); ui.meter = el("div", "dk-meter"); ui.meter.appendChild(el("i"));
@@ -434,6 +448,7 @@
     }
     function go(d) { goIndex(S.si + d); }
     function setLang(l) {
+      if (ui.closeTools) ui.closeTools();
       if (cfg.langs.indexOf(l) < 0 || l === lang) return;
       lang = l; try { localStorage.setItem("deck-lang:" + cfg.channel, l); } catch (e) {}
       renderAll(); broadcast();

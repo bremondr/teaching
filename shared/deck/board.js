@@ -129,14 +129,14 @@
       ".dkb canvas{position:absolute;inset:0;width:100%;height:100%}.dkb .dkb-notes{position:absolute;inset:0;pointer-events:none}" +
       ".dkb-note{position:absolute;min-width:150px;max-width:300px;padding:8px 12px;border-radius:6px;font-size:24px;line-height:1.15;color:var(--stage,#0b2a30);pointer-events:auto;cursor:grab;touch-action:none;user-select:none;box-shadow:0 3px 0 rgba(0,0,0,.25);word-break:break-word}" +
       ".dkb-note textarea{font:inherit;color:inherit;background:transparent;border:0;outline:0;resize:none;width:100%;min-height:1.3em;padding:0;display:block}" +
-      ".dkb-small .dkb-note{font-size:18px;min-width:110px;max-width:182px;padding:5px 9px}.dkb-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.dkb-tools button{font-size:22px;padding:4px 16px}" +
+      ".dkb-free{aspect-ratio:auto;min-height:400px;overflow:visible}.dkb-free .dkb-pair{position:relative;inset:auto;font-size:19px}.dkb-free .dkb-pair p,.dkb-free .dkb-pair button{font-size:19px!important}.dkb-free .dkb-pairgrid{grid-template-columns:220px minmax(0,1fr)}.dkb-small .dkb-note{font-size:18px;min-width:110px;max-width:182px;padding:5px 9px}.dkb-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.dkb-tools button{font-size:22px;padding:4px 16px}" +
       ".dkb-tools button[aria-pressed=true]{background:var(--stage-fg,#fff);color:var(--stage,#0b2a30);border-color:var(--stage-fg,#fff)}" +
       ".dkb-sw{width:38px;height:38px;border-radius:50%!important;padding:0!important;border:4px solid transparent!important}.dkb-sw[aria-pressed=true]{border-color:var(--stage-fg,#fff)!important}" +
       ".dkb-pair{position:absolute;inset:0;background:color-mix(in srgb,var(--stage,#0b2a30) 96%,transparent);padding:16px 24px;display:grid;gap:10px;align-content:start;overflow:auto;font-size:26px;z-index:4}" +
       ".dkb-pair textarea{width:100%;height:84px;font:15px/1.25 monospace;background:transparent;color:var(--stage-fg,#fff);border:2px solid var(--stage-dim,#9fc2c8);border-radius:8px;word-break:break-all;box-sizing:border-box}" +
       ".dkb-pair p{font-size:26px!important;line-height:1.2!important;margin:0}.dkb-pair button{font-size:26px!important;padding:5px 20px!important}" +
       ".dkb-pairgrid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px;align-items:start}.dkb-pairgrid>div{display:grid;gap:10px;align-content:start}" +
-      ".dkb-qr{background:#fff;border-radius:10px;overflow:hidden}.dkb-scan{position:absolute;inset:0;background:#000;z-index:6;display:grid;justify-items:center;align-content:center;gap:12px}.dkb-scan video{max-height:330px;max-width:90%}" +
+      ".dkb-pair{color:var(--stage-fg,#fff)}.dkb-pair button{font-family:inherit;font-weight:700;color:var(--stage-fg,#fff);background:transparent;border:3px solid var(--stage-dim,#9fc2c8);border-radius:999px;cursor:pointer;align-self:start}.dkb-pair button:hover{border-color:var(--stage-hi,#ffd166)}.dkb-free .dkb-qr{width:220px!important}.dkb-free .dkb-pair{border-radius:12px;padding:14px 18px}.dkb-qr{background:#fff;border-radius:10px;overflow:hidden}.dkb-scan{position:absolute;inset:0;background:#000;z-index:6;display:grid;justify-items:center;align-content:center;gap:12px}.dkb-scan video{max-height:330px;max-width:90%}" +
       ".dkb-stat{font-size:22px;color:var(--stage-dim,#9fc2c8)}";
     document.head.appendChild(s);
   }
@@ -152,6 +152,7 @@
     var cv = el("canvas"); var notesLayer = el("div", "dkb-notes");
     wrap.appendChild(cv); wrap.appendChild(notesLayer); box.appendChild(wrap);
     if (opts.small) wrap.classList.add("dkb-small");
+    if (opts.free) wrap.classList.add("dkb-free");   // a panel of the presenter view: as high as its content, not a slide-shaped board
     var tool = "pen", color = "ink", mine = [], drawing = null, pendingNote = null, ctx2 = cv.getContext("2d");
     // seed notes once, on the first mount of this key (deterministic ids, so every window agrees)
     if (opts.seed && !b.seeded && !b.ops.length && !preview) {   // not in the small preview: the seed may depend on what happened on the slides before
@@ -222,6 +223,7 @@
     bUndo.addEventListener("click", function () { var id = mine.pop(); if (id) commit(b, { t: "del", target: id }); });
     var sureT = null; bClear.addEventListener("click", function () { if (bClear.dataset.sure) { clearTimeout(sureT); delete bClear.dataset.sure; bClear.textContent = T.clear; commit(b, { t: "clear" }); mine = []; } else { bClear.dataset.sure = "1"; bClear.textContent = T.sure; sureT = setTimeout(function () { delete bClear.dataset.sure; bClear.textContent = T.clear; }, 3000); } });
     bPair.addEventListener("click", function () { openPair(); });
+    if (ctx.mode === "presenter" || ctx.mode === "slide") bPair.hidden = true;   // there, pairing is a button of the presenter view; the slide shows no setup
     if (opts.join && !preview) setTimeout(function () { openPair(opts.join); }, 50);
     function status(n) { stat.textContent = n ? T.connected + ": " + n : ""; }
     statusFns.push(status); status(peers.length);
@@ -230,6 +232,7 @@
       var pnl = el("div", "dkb-pair"), out = el("div"), row = el("div", "dkb-tools"), cs = lang === "cs";
       row.style.marginTop = "0"; var bShow = el("button", "", T.show), bEnter = el("button", "", T.enter), bClose = el("button", "", T.close);
       [bShow, bEnter, bClose].forEach(function (x) { x.type = "button"; row.appendChild(x); });
+      if (opts.pairOnly) row.appendChild(stat);
       pnl.appendChild(row); pnl.appendChild(out); wrap.appendChild(pnl);
       var base; try { base = new URL("board.html", window.DECK_BOARD_PAGE || scriptBase()).href; } catch (e) { base = "board.html"; }   // DECK_BOARD_PAGE: set by a copy of the deck that is not served next to board.html
       function area(readonly, id) { var t = el("textarea"); t.readOnly = !!readonly; t.id = id; t.spellcheck = false; return t; }
@@ -267,7 +270,7 @@
         var gen = note(cs ? "Vytvářím kód…" : "Making a code…");
         makeOffer().then(function (r) {
           gen.remove();
-          var link = base + "?key=" + encodeURIComponent(key) + "&lang=" + lang + "#join=" + r.code;
+          var link = base + "?key=" + encodeURIComponent(opts.pairOnly ? (opts.linkKey || "safari") : key) + "&lang=" + lang + "#join=" + r.code;
           var grid = el("div", "dkb-pairgrid"), left = el("div"), right = el("div");
           left.appendChild(qrBox(link, 260));
           note(cs ? "1. Naskenujte kód druhým počítačem nebo telefonem, nebo mu pošlete tento odkaz:" : "1. Scan this with the other computer or a phone, or send it this link:", right);

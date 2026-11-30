@@ -50,23 +50,22 @@
   ];
   var BOARD_NOTE_EN = "Write with the pen, add notes, move them. Pair another computer to write from there.";
 
+  // Buttons of the presenter view: the pairing of a second computer lives there, not on the slides.
+  window.LECTURE_PRESENTER_TOOLS = [
+    { id: "pair", label: L("Pair a second computer", "Spárovat druhý počítač"),
+      render: function (box, ctx) { return window.DeckBoard.mount(box, ctx, { key: "__pair", pairOnly: true, free: true }); } }
+  ];
+
   window.LECTURE_SLIDES = [
     { id: "open", min: 1, kicker: K.warm, title: L("UX beyond the screen", "UX mimo obrazovku"),
       body: L('<h1>UX beyond the screen</h1><p>Interactive lecture · BI-MVT</p><p class="dk-small">You will use a pen today, not only your ears.</p>',
               '<h1>UX mimo obrazovku</h1><p>Interaktivní přednáška · BI-MVT</p><p class="dk-small">Dnes budete používat tužku, ne jen uši.</p>'),
       notes: notes(["Welcome. Say the deal: about every ten minutes the room does something, nothing is graded, nobody has to draw well. The lecture and the practice are one session with a short break between them.",
                     "Tables stay as they are. Every table needs A4 paper and pens. Hand out the printed client notes (print kit of the redesign lab): each student writes on one later in this block, and these notes become the clients of the practice. Plan: day safari, UI or UX game, the design process in pairs, real examples of non-screen interfaces, an accessibility game, a break.",
-                    "Setup check: the deck runs on your Surface (touch). Have the board page ready on a second computer if you want to write from there (the “Pair another computer” button on a board slide)."],
+                    "Setup check: the deck runs on your Surface (touch). If you want to write on the whiteboards from a second computer, pair it now in the presenter view (button “Pair a second computer”, left, under the controls), once for the whole session."],
                    ["Přivítání. Řekněte pravidla hry: zhruba po deseti minutách si místnost něco vyzkouší, nic se nehodnotí a nikdo nemusí umět kreslit. Přednáška a cvičení jsou jedna lekce s krátkou pauzou mezi nimi.",
                     "Stoly zůstávají, jak jsou. Každý stůl potřebuje papíry A4 a propisky. Rozdejte vytištěné poznámky klienta (tisková sada laboratoře přepracování): každý student jednu napíše později v tomto bloku a tyto poznámky se stanou klienty cvičení. Plán: safari po dni, hra UI nebo UX, designový proces ve dvojicích, skutečné příklady rozhraní bez obrazovky, hra o přístupnosti, pauza.",
-                    "Kontrola techniky: prezentace běží na Surface (dotyk). Chcete-li psát z druhého počítače, připravte si na něm stránku tabule (tlačítko „Spárovat další počítač“ na slidu s tabulí)."]) },
-
-    { id: "pair", min: 0, kicker: L("Setup (optional)", "Příprava (volitelné)"), title: L("Pair a second computer", "Spárování druhého počítače"),
-      render: function (box, ctx) { return window.DeckBoard.mount(box, ctx, { key: "safari", pairOnly: true, heading: L("Second computer for the whiteboard", "Druhý počítač pro tabuli") }); },
-      notes: notes(["Optional, done once here for the whole session, and takes no time in the plan. If you want to write on the whiteboards from a second computer, scan the QR code with it (or open the link), then show its answer code to this computer’s camera (“Scan with camera”), or paste it, and press Connect. From then on the second computer follows the slide by itself: when you open a whiteboard slide here, that board appears there. Skip this slide if you will write on the Surface only.",
-                    "Keep this page open and do not reload it: a reload drops the pairing. The pairing button on each whiteboard slide stays available, in case you need to pair again."],
-                   ["Volitelné, uděláte to jednou tady pro celou lekci a v plánu to nezabere čas. Chcete-li psát na tabule z druhého počítače, naskenujte QR kód jím (nebo otevřete odkaz), pak ukažte jeho odpovědní kód kameře tohoto počítače („Skenovat kamerou“), nebo ho vložte, a stiskněte Připojit. Od té chvíle druhý počítač sleduje slide sám: když tady otevřete slide s tabulí, objeví se tatáž tabule tam. Tento slide přeskočte, budete-li psát jen na Surface.",
-                    "Nechte stránku otevřenou a neobnovujte ji: obnovení pairing zruší. Tlačítko spárování na každém slidu s tabulí zůstává k dispozici, kdybyste potřebovali spárovat znovu."]) },
+                    "Kontrola techniky: prezentace běží na Surface (dotyk). Chcete-li psát z druhého počítače, spárujte ho teď v zobrazení pro přednášejícího (tlačítko „Spárovat druhý počítač“ vlevo pod ovládáním), jednou pro celou lekci."]) },
 
     { id: "safari", min: 3, kicker: K.warm, title: L("Day safari", "Safari po dni"),
       body: L(cols("<h2>Day safari</h2>" + ul(["In pairs, walk through your day so far: from the alarm to this room", "Find one thing that worked and one that annoyed you", "Write what annoys you on a client note"]), timer(180)),
@@ -80,9 +79,9 @@
 
     { id: "board-safari", min: 2, kicker: K.warm, title: L("What worked, what annoyed", "Co fungovalo, co štvalo"),
       render: function (box, ctx) { return window.DeckBoard.mount(box, ctx, { key: "safari", heading: L("Worked · Annoyed", "Fungovalo · Štvalo"), seed: [{ text: L("✓ worked", "✓ fungovalo"), x: 20, y: 12, c: "hi" }, { text: L("✗ annoyed", "✗ štvalo"), x: 620, y: 12, c: "bad" }] }); },
-      notes: notes(["Three or four pairs call out what they found, 30 seconds each. You write each on a note (the pen works too) and move it under ✓ or ✗. You can write from the Surface here, or from a second computer: press “Pair another computer”, choose “Show a code”, open the page it shows on the other computer, choose “Enter a code”, paste, and paste the answer back (about 570 characters each way; send them over any chat).",
+      notes: notes(["Three or four pairs call out what they found, 30 seconds each. You write each on a note (the pen works too) and move it under ✓ or ✗. You can write from the Surface here, or from a second computer once it is paired in the presenter view (“Pair a second computer”); it then follows the slide by itself.",
                     "Look for the words the room uses: confusing, obvious, annoying, comfortable. Point out that most of the annoying things are not screens."],
-                   ["Tři nebo čtyři dvojice řeknou, co našly, každá 30 sekund. Zapíšete každé na papírek (funguje i pero) a přesunete pod ✓ nebo ✗. Můžete psát na Surface, nebo z druhého počítače: stiskněte „Spárovat další počítač“, zvolte „Ukázat kód“, na druhém počítači otevřete zobrazenou stránku, zvolte „Zadat kód“, vložte ho a vložte zpět odpověď (zhruba 570 znaků každým směrem; pošlete je libovolným chatem).",
+                   ["Tři nebo čtyři dvojice řeknou, co našly, každá 30 sekund. Zapíšete každé na papírek (funguje i pero) a přesunete pod ✓ nebo ✗. Můžete psát na Surface, nebo z druhého počítače, pokud je spárovaný v zobrazení pro přednášejícího („Spárovat druhý počítač“); pak sleduje slide sám.",
                     "Všímejte si slov, která místnost používá: matoucí, zřejmé, otravné, pohodlné. Upozorněte, že většina otravných věcí nejsou obrazovky."]) },
 
     { id: "sort-intro", min: 1, kicker: K.ux, title: L("UI or UX?", "UI, nebo UX?"),

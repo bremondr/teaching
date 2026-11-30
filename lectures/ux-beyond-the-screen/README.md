@@ -28,7 +28,6 @@ Czech and English in the same deck (Czech is the default, switch with `L`).
 | Min | Slide | What the room does |
 | --- | --- | --- |
 | 1 | Title | Hears the deal: something to do every ten minutes |
-| 0 | Pair a second computer (optional) | Done once, at the start, for the whole session. Takes no time in the plan |
 | 3 + 2 | Day safari, whiteboard | Pairs walk through their day, find one thing that worked and one that annoyed them, and each writes the annoying one on a client note. Words go on the whiteboard |
 | 1 + 7 + 2 | UI or UX? The class decides | A touch sorting game on six statements. Tables vote, a card is dragged to a zone, the answer is revealed. Then the picture of service, UX and UI |
 | 3 + 2 | Six steps, pick a brief | The process; each pair picks one of three small briefs (lunch, waking up, getting to school) |
@@ -66,16 +65,16 @@ plan clock and a button that opens the projector window. Keys: arrows, space and
 the dealer work with touch, pen or mouse. The projector window and the presenter window follow each other, and the game
 and the whiteboard can be used in either.
 
-**Whiteboard from a second computer.** Pair it once, on the second slide ("Pair a second computer", optional, 0 minutes). The
-slide shows a QR code and a link. Scan the QR code with the other computer or a phone (or open the link there): the page
-opens already answering, and shows an answer code as a QR code too. On the slide computer press "Scan with camera" and
-show it the answer, or paste the answer and press "Connect". Without a camera, move the link and the answer through any
-chat or notes app. From then on the second computer follows the slide: when a whiteboard slide opens here, the same board
-opens there, and a change on either side shows on both. Do not reload the slide computer's page, which drops the pairing
-(each whiteboard slide still has a pairing button if you need to pair again). There is no server: the two computers
-connect directly (WebRTC). A public STUN address is asked only to find the route, so it needs internet and a network that
-does not block peer connections. The text of the panel is large so that it reads from the room. The drawing stays in the
-browser for 12 hours.
+**Whiteboard from a second computer.** Pair it once for the whole session, before the lecture, in the presenter view
+(`#presenter`): the button "Pair a second computer" under the controls opens a panel. It shows a QR code and a link. Scan the
+QR code with the other computer or a phone (or open the link there): the page opens already answering, and shows an
+answer code as a QR code too. In the panel press "Scan with camera" and show it the answer, or paste the answer and press
+"Connect". Without a camera, move the link and the answer through any chat or notes app. From then on the second computer
+follows the slide: when a whiteboard slide opens, the same board opens there, and a change on either side shows on both.
+The slides themselves show no pairing buttons (only the plain view, without a presenter view, keeps one on each board).
+Do not reload the presenter window, which drops the pairing. There is no server: the two computers connect directly
+(WebRTC). A public STUN address is asked only to find the route, so it needs internet and a network that does not block
+peer connections. The drawing stays in the browser for 12 hours.
 
 ## Materials
 

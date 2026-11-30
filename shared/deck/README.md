@@ -107,6 +107,12 @@ figure: `<figure class="dk-fig"><img src="assets/x.webp" alt="â€¦"><figcaption>â
 - After adding pictures run `node scripts/audit_slides.js` on the item: the engine measures a slide again when a picture
   in the text flow loads.
 
+### Presenter tools
+
+`Deck.start({ ..., presenterTools: [{ id, label: {en, cs}, render: (box, ctx) => cleanup }] })` adds a button to the presenter view that opens a
+panel of the presenter's own under the controls. Nothing of it is shown on the slides or in the projector window. The lecture uses it for
+the pairing of a second computer (`DeckBoard.mount(box, ctx, { pairOnly: true, free: true })`).
+
 ## Countdown
 
 `<div class="dk-timer" data-seconds="900"></div>` in a Markdown or body slide becomes a large clock with Start, Reset and
