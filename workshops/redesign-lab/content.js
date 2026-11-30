@@ -16,6 +16,34 @@
   function step(en, cs, enList, csList, sec) { return { en: cols("<h2>" + en + "</h2>" + ul(enList), timer(sec)), cs: cols("<h2>" + cs + "</h2>" + ul(csList), timer(sec)) }; }
   var K = { start: L("Start", "Začátek"), r1: L("Round 1", "1. kolo"), r2: L("Round 2", "2. kolo"), end: L("Wrap-up", "Závěr") };
 
+  // What is printed for the practice, and when it is used (shown in the presenter view, button "Print kit").
+  var PRINT_ITEMS = [
+    { name: L("Client notes (written in the lecture)", "Poznámky klientů (z přednášky)"), file: "",
+      copies: L("30, from the lecture", "30, z přednášky"),
+      prep: L("Sorted into piles by table in the break: the team at table N gets the pile of table N−1.", "O přestávce roztříděné do hromádek podle stolů: tým u stolu N dostane hromádku ze stolu N−1."),
+      uses: [{ slide: "brief", label: L("Your client", "Váš klient"), text: L("Hand each team its pile. The team picks ONE note; that student is the client.", "Dejte každému týmu jeho hromádku. Tým vybere JEDNU poznámku; ten student je klient.") }] },
+    { name: L("Brief cards", "Karty zadání"), file: "print/brief-cards-a6.pdf (and en/, cs/)",
+      copies: L("1 set, 16 cards", "1 sada, 16 karet"),
+      prep: L("Print one set and cut the cards apart. Keep them face down.", "Vytiskněte jednu sadu a rozstříhejte karty. Držte je lícem dolů."),
+      uses: [{ slide: "brief", label: L("Your client", "Váš klient"), text: L("Only for a team with no usable client note: it draws a card.", "Jen pro tým bez použitelné poznámky klienta: ten si vytáhne kartu.") }] },
+    { name: L("Interface cards", "Karty rozhraní"), file: "print/interface-card-a5.pdf (and en/, cs/)",
+      copies: L("6 copies of the page = 12 cards", "6 kopií stránky = 12 karet"),
+      prep: L("Cut each page in two (A5). Two cards per team, one per round.", "Každou stránku rozstříhejte na půl (A5). Dvě karty na tým, jedna za kolo."),
+      uses: [{ slide: "card1", label: L("Interface card 1", "Karta rozhraní 1"), text: L("Hand out card 1 to each team; they fill it in.", "Rozdejte každému týmu kartu 1; vyplní ji.") },
+             { slide: "card2", label: L("Interface card 2", "Karta rozhraní 2"), text: L("Hand out card 2 (round 2).", "Rozdejte kartu 2 (2. kolo).") },
+             { slide: "collect", label: L("Before you go", "Než půjdete"), text: L("Collect both cards from every team.", "Vyberte obě karty od každého týmu.") }] },
+    { name: L("Filled-in example card", "Vyplněná ukázková karta"), file: "print/interface-card-example-a5.pdf (and en/, cs/)",
+      copies: L("1 copy", "1 kopie"), prep: L("Optional. Put it on a table.", "Volitelné. Položte ji na stůl."),
+      uses: [{ slide: "card1", label: L("Interface card 1", "Karta rozhraní 1"), text: L("Show it for 30 seconds when you hand out card 1.", "Ukažte ji na 30 sekund při rozdání karty 1.") }] },
+    { name: L("Debrief cards", "Karty debriefu"), file: "print/debrief-card-a5.pdf (and en/, cs/)",
+      copies: L("3 copies of the page = 6 cards", "3 kopie stránky = 6 karet"),
+      prep: L("Cut each page in two (A5). One card per team.", "Každou stránku rozstříhejte na půl (A5). Jedna karta na tým."),
+      uses: [{ slide: "debrief", label: L("Debrief", "Debrief"), text: L("Hand out the debrief cards; teams answer the four questions.", "Rozdejte karty debriefu; týmy odpovídají na čtyři otázky.") },
+             { slide: "collect", label: L("Before you go", "Než půjdete"), text: L("Collect the debrief card with the interface cards.", "Vyberte kartu debriefu spolu s kartami rozhraní.") }] }
+  ];
+  window.LAB_PRESENTER_TOOLS = [{ id: "print", label: L("Print kit", "Tisk"),
+    render: function (box, ctx) { return window.DeckWidgets.printList(box, ctx, PRINT_ITEMS, { heading: L("Print: what is used when (practice)", "Tisk: co a kdy se použije (cvičení)") }); } }];
+
   window.LAB_SLIDES = [
     { id: "welcome", min: 3, center: true, kicker: K.start, title: L("Redesign lab", "Redesign lab"),
       body: L("<h1>Redesign lab</h1>" + ul(["Design for a real client", "Make something a stranger can test", "Watching beats explaining"]),
@@ -171,4 +199,14 @@
       notes: notes(["The cards, photos and notes are the only record of what the teams did and the only feedback for the next year. Do not skip this block, even when late. No names on the notes. Photograph each prototype together with its card. Nothing is graded."],
                    ["Karty, fotky a Post-ity jsou jediným záznamem o práci týmů a jedinou zpětnou vazbou pro příští rok. Tento blok nevynechávejte, ani když jste pozdě. Na Post-itech nesmí být jména. Každý prototyp vyfoťte spolu s kartou. Nic se nehodnotí."]) }
   ];
+  // A highlighted "Print" line at the top of the speaker notes of the slides where something printed is used.
+  function addPrint(slides, id, en, cs) {
+    slides.forEach(function (sl) { if (sl.id === id) { sl.notes = { en: '<p class="dk-print"><b>Print:</b> ' + en + "</p>" + sl.notes.en, cs: '<p class="dk-print"><b>Tisk:</b> ' + cs + "</p>" + sl.notes.cs }; } });
+  }
+  addPrint(window.LAB_SLIDES, "welcome", "before the session have ready: the sorted client notes (from the lecture), 1 set of brief cards, 12 interface cards (6 pages cut in two), 6 debrief cards (3 pages cut in two), 1 example card. Open the “Print kit” panel in the presenter view.", "před cvičením mějte připravené: roztříděné poznámky klientů (z přednášky), 1 sadu karet zadání, 12 karet rozhraní (6 stránek rozstříhaných na půl), 6 karet debriefu (3 stránky rozstříhané na půl), 1 ukázkovou kartu. Otevřete panel „Tisk“ v zobrazení pro přednášejícího.");
+  addPrint(window.LAB_SLIDES, "brief", "hand each team its pile of client notes (from the table before). Brief cards only if a team has no usable note.", "dejte každému týmu jeho hromádku poznámek klientů (od stolu před ním). Karty zadání jen tehdy, když tým nemá použitelnou poznámku.");
+  addPrint(window.LAB_SLIDES, "card1", "hand out interface card 1, one per team. Show the filled-in example card for 30 seconds.", "rozdejte kartu rozhraní 1, jednu na tým. Ukažte vyplněnou ukázkovou kartu na 30 sekund.");
+  addPrint(window.LAB_SLIDES, "card2", "hand out interface card 2, one per team (the second card of the pair).", "rozdejte kartu rozhraní 2, jednu na tým (druhá karta z dvojice).");
+  addPrint(window.LAB_SLIDES, "debrief", "hand out the debrief cards, one per team.", "rozdejte karty debriefu, jednu na tým.");
+  addPrint(window.LAB_SLIDES, "collect", "collect both interface cards and the debrief card from every team.", "vyberte od každého týmu obě karty rozhraní a kartu debriefu.");
 })();

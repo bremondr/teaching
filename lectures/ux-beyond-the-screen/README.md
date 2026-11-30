@@ -81,7 +81,7 @@ peer connections. The drawing stays in the browser for 12 hours.
 For 30 students at 6 tables:
 
 - A4 paper, about 10 sheets per table, a few pens per table.
-- Client notes, 30 slips: `../../workshops/redesign-lab/print/client-note-slips.pdf`, 3 copies of the page.
+- Client notes, 30 slips: `../../workshops/redesign-lab/print/client-note-slips.pdf`, 3 copies of the page (also in `en/` and `cs/` folders for one language). The presenter view has a "Print kit" button that says when they are handed out and collected.
 - The cards from the game for blind players, mixed with normal playing cards (as many as students, or one per table).
 - A touch device with the deck, a projector, optionally a second computer for the whiteboard.
 

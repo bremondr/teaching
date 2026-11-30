@@ -236,5 +236,33 @@
     return function () { clearTimeout(sureT); if (bc) bc.close(); };
   }
 
-  window.DeckWidgets = { dealer: dealer, sorter: sorter, voter: voter, readVotes: readVotes, shuffle: shuffle, pick: pick };
+  /* printList: a checklist of printed material for a presenter-view panel. Each item says what it is, how many copies, what to do before,
+   * and at which slides it is used (a click on the slide name jumps there).
+   * items: [{ name:{en,cs}, file, copies:{en,cs}, prep:{en,cs}, uses:[{ slide, label:{en,cs}, text:{en,cs} }] }] */
+  function printList(box, ctx, items, opts) {
+    var lang = ctx.lang === "cs" ? "cs" : "en", T = lang === "cs" ? { h: "Tisk: co a kdy se použije", prep: "Před lekcí", copies: "Kopií", files: "Soubory v jazykových složkách: print/ (česky i anglicky), print/cs/ (česky), print/en/ (anglicky)." }
+                                                                  : { h: "Print: what is used when", prep: "Before the session", copies: "Copies", files: "Files in the language folders: print/ (Czech and English together), print/cs/ (Czech), print/en/ (English)." };
+    var wrap = el("div", ""); wrap.style.cssText = "display:grid;gap:12px;font-size:.95rem";
+    var h = el("h3", "dk-h", (opts && opts.heading ? pick(opts.heading, lang) : T.h)); wrap.appendChild(h);
+    items.forEach(function (it) {
+      var card = el("div", ""); card.style.cssText = "border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:4px";
+      var top = el("div", ""); top.style.cssText = "display:flex;gap:10px;align-items:baseline;flex-wrap:wrap";
+      top.appendChild(el("b", "", pick(it.name, lang)));
+      if (it.copies) { var c = el("span", "dk-tag", T.copies + ": " + pick(it.copies, lang)); top.appendChild(c); }
+      card.appendChild(top);
+      if (it.file) { var f = el("div", "dk-label", it.file); f.style.fontFamily = "monospace"; card.appendChild(f); }
+      if (it.prep) { var p = el("div", ""); var b = el("b", "", T.prep + ": "); p.appendChild(b); p.appendChild(document.createTextNode(pick(it.prep, lang))); card.appendChild(p); }
+      (it.uses || []).forEach(function (u) {
+        var r = el("div", ""); r.style.cssText = "display:flex;gap:8px;align-items:baseline;flex-wrap:wrap";
+        var btn = el("button", "dk-mini", pick(u.label, lang)); btn.type = "button";
+        btn.addEventListener("click", function () { if (ctx.deck && ctx.deck.goTo) ctx.deck.goTo(u.slide); });
+        r.appendChild(btn); r.appendChild(el("span", "", pick(u.text, lang))); card.appendChild(r);
+      });
+      wrap.appendChild(card);
+    });
+    wrap.appendChild(el("div", "dk-label", T.files));
+    box.appendChild(wrap);
+  }
+
+  window.DeckWidgets = { dealer: dealer, sorter: sorter, voter: voter, readVotes: readVotes, printList: printList, shuffle: shuffle, pick: pick };
 })();

@@ -56,6 +56,21 @@
       render: function (box, ctx) { return window.DeckBoard.mount(box, ctx, { key: "__pair", pairOnly: true, free: true }); } }
   ];
 
+  // What is printed for the lecture, and when it is used (shown in the presenter view, button "Print kit").
+  var PRINT_ITEMS = [
+    { name: L("Client notes", "Poznámky klienta"), file: "workshops/redesign-lab/print/client-note-slips.pdf (and en/, cs/)",
+      copies: L("3 copies of the page = 30 slips", "3 kopie stránky = 30 lístků"),
+      prep: L("Cut the pages into slips before the lecture, one per student.", "Před přednáškou rozstříhejte stránky na lístky, jeden na studenta."),
+      uses: [{ slide: "safari", label: L("Day safari", "Dnešní safari"), text: L("Hand out one slip per student. Each writes ONE annoyance and the thing they try to do.", "Rozdejte každému jeden lístek. Každý napíše JEDNU věc, která ho štve, a co se tím snaží udělat.") },
+             { slide: "bridge", label: L("Hand in your note", "Odevzdejte poznámku"), text: L("Collect the slips. In the break sort them into piles by table: the team at table N gets the notes of table N−1.", "Vyberte lístky. O přestávce je roztřiďte do hromádek podle stolů: tým u stolu N dostane poznámky ze stolu N−1.") }] },
+    { name: L("Cards of the game for blind players, and playing cards", "Karty ze hry pro nevidomé a hrací karty"), file: "",
+      copies: L("yours, not in the print kit", "vaše, nejsou v tiskové sadě"),
+      prep: L("Mix the normal cards with the game’s cards. One per student, or one per table if you have fewer.", "Smíchejte běžné karty s kartami ze hry. Jedna na studenta, nebo na stůl, máte-li jich méně."),
+      uses: [{ slide: "access-a", label: L("Close your eyes", "Zavřete oči"), text: L("Deal the cards to students with closed eyes; they say the number.", "Rozdejte karty studentům se zavřenýma očima; řeknou číslo.") }] }
+  ];
+  window.LECTURE_PRESENTER_TOOLS.push({ id: "print", label: L("Print kit", "Tisk"),
+    render: function (box, ctx) { return window.DeckWidgets.printList(box, ctx, PRINT_ITEMS, { heading: L("Print: what is used when (lecture)", "Tisk: co a kdy se použije (přednáška)") }); } });
+
   window.LECTURE_SLIDES = [
     { id: "open", min: 1, center: true, kicker: K.warm, title: L("UX beyond the screen", "UX mimo obrazovku"),
       body: L('<h1>UX beyond the screen</h1><p>Interactive lecture · BI-MVT</p><p class="dk-small">You will use a pen today, not only your ears.</p>',
@@ -250,4 +265,12 @@
       notes: notes(["Each student writes one sentence on the back of today’s paper; those who want read it. Ask for questions. Thank the room. Hand in the client note on the way out."],
                    ["Každý student napíše jednu větu na zadní stranu dnešního papíru; kdo chce, přečte ji. Zeptejte se, zda mají otázky. Poděkujte. Poznámku klienta odevzdají při odchodu."]) }
   ];
+  // A highlighted "Print" line at the top of the speaker notes of the slides where something printed is used.
+  function addPrint(slides, id, en, cs) {
+    slides.forEach(function (sl) { if (sl.id === id) { sl.notes = { en: '<p class="dk-print"><b>Print:</b> ' + en + "</p>" + sl.notes.en, cs: '<p class="dk-print"><b>Tisk:</b> ' + cs + "</p>" + sl.notes.cs }; } });
+  }
+  addPrint(window.LECTURE_SLIDES, "open", "before the lecture, print 3 copies of the client-note page (30 slips) and cut them: workshops/redesign-lab/print/client-note-slips.pdf.", "před přednáškou vytiskněte 3 kopie stránky s poznámkami klienta (30 lístků) a rozstříhejte je: workshops/redesign-lab/print/client-note-slips.pdf.");
+  addPrint(window.LECTURE_SLIDES, "safari", "hand out the client-note slips now, one per student.", "rozdejte teď lístky s poznámkou klienta, jeden na studenta.");
+  addPrint(window.LECTURE_SLIDES, "access-a", "not in the kit: your game cards mixed with playing cards.", "není v sadě: vaše karty ze hry smíchané s hracími kartami.");
+  addPrint(window.LECTURE_SLIDES, "bridge", "collect the client-note slips now and sort them by table in the break.", "vyberte teď lístky s poznámkou klienta a o přestávce je roztřiďte podle stolů.");
 })();

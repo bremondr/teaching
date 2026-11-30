@@ -151,6 +151,7 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: va
 .dk-notes { font-size: .96rem; display: grid; gap: 8px; align-content: start; min-height: 90px; }
 .dk-notes > * { margin: 0; }
 .dk-notes ul, .dk-notes ol { padding-left: 1.1rem; }
+.dk-notes .dk-print { background: var(--accent-soft, #e6f0f1); border-left: 4px solid var(--ink); border-radius: 6px; padding: 6px 10px; }
 .dk-notes:empty::before { content: "No notes for this slide."; color: var(--muted); }
 .dk-outline { display: grid; gap: 2px; max-height: 30vh; overflow: auto; }
 .dk-outline button { font: inherit; text-align: left; border: 0; background: transparent; color: var(--fg); padding: 4px 8px; border-radius: 8px; cursor: pointer; }

@@ -75,17 +75,25 @@ kind. Press Reset on it to deal again if people have moved. Use the same browser
 
 ## Print kit (`print/`)
 
+The kit comes in three language versions with the same file names: `print/` (Czech and English together on every card),
+`print/cs/` (Czech only) and `print/en/` (English only). The single-language cards use larger type.
+
 | File | Pages | What |
 | --- | --- | --- |
-| [`print-kit-all.pdf`](print/print-kit-all.pdf) | 9 | Everything below in one file, with a cover page that says what to print and how many copies |
-| [`client-note-slips.pdf`](print/client-note-slips.pdf) | 1 | The client note, 10 slips per page. For the lecture. Print 3 copies for 30 students |
-| [`brief-cards-a6.pdf`](print/brief-cards-a6.pdf) | 4 | 16 brief cards, A6, 4 per page: eight campus (teal), eight everyday (orange). A fallback; each has a visitor's task |
-| [`interface-card-a5.pdf`](print/interface-card-a5.pdf) | 1 | The interface card, A5 landscape, 2 per page. Print 6 copies: 12 cards, one per team and round |
-| [`debrief-card-a5.pdf`](print/debrief-card-a5.pdf) | 1 | The four debrief questions, A5 landscape, 2 per page. Print 3 copies |
-| [`interface-card-example-a5.pdf`](print/interface-card-example-a5.pdf) | 1 | A filled-in example (a bus stop, kind "ambient and calm") |
+| `print-kit-all.pdf` | 9 | Everything below in one file, with a cover page that says what to print, how many copies and when each part is used |
+| `client-note-slips.pdf` | 1 | The client note, 10 slips per page. For the lecture. Print 3 copies for 30 students |
+| `brief-cards-a6.pdf` | 4 | 16 brief cards, A6, 4 per page: eight campus (teal), eight everyday (orange). A fallback; each has a visitor's task |
+| `interface-card-a5.pdf` | 1 | The interface card, A5 landscape, 2 per page. Print 6 copies: 12 cards, one per team and round |
+| `debrief-card-a5.pdf` | 1 | The four debrief questions, A5 landscape, 2 per page. Print 3 copies |
+| `interface-card-example-a5.pdf` | 1 | A filled-in example (a bus stop, kind "ambient and calm") |
 
-Print at 100 percent, not "fit to page". The interface kinds are shown on the slides only. The PDFs are built from
-[`print-src/`](print-src/README.md): change the sources, not the PDFs.
+Print at 100 percent, not "fit to page". The interface kinds are shown on the slides only. The PDFs are built
+from [`print-src/`](print-src/README.md): change the sources, not the PDFs.
+
+**In the presenter view.** The button "Print kit" ("Tisk") under the controls opens a checklist: every printed item, the number of
+copies, what to prepare, and at which slide it is used (a click on the slide name jumps there). The slides where something
+printed is handed out or collected also carry a highlighted "Print" line at the top of the speaker notes. The same button
+is in the lecture's presenter view for the client notes.
 
 ## Materials
 

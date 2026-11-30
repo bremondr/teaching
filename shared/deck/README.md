@@ -111,7 +111,7 @@ figure: `<figure class="dk-fig"><img src="assets/x.webp" alt="â€¦"><figcaption>â
 
 `Deck.start({ ..., presenterTools: [{ id, label: {en, cs}, render: (box, ctx) => cleanup }] })` adds a button to the presenter view that opens a
 panel of the presenter's own under the controls. Nothing of it is shown on the slides or in the projector window. The lecture uses it for
-the pairing of a second computer (`DeckBoard.mount(box, ctx, { pairOnly: true, free: true })`).
+the pairing of a second computer (`DeckBoard.mount(box, ctx, { pairOnly: true, free: true })`) and for a print checklist (`DeckWidgets.printList(box, ctx, items)`: what is printed, how many copies, and at which slides it is used, with a jump link).
 
 ## The plan bar
 
