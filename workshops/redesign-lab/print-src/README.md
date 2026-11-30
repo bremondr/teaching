@@ -9,7 +9,7 @@ PDFs come out again.
 python3 workshops/redesign-lab/print-src/build_print.py
 ```
 
-It writes the three single PDFs and `print-kit-all.pdf` into `../print/`. To try a change without touching those
+It writes the five single PDFs and `print-kit-all.pdf` into `../print/`. To try a change without touching those
 files, give it another folder: `build_print.py --dest /tmp/kit`.
 
 You need Python 3 (standard library only), Node with Playwright and its Chromium (`require("playwright")` must
@@ -20,7 +20,7 @@ text wraps a little differently, so check every page before printing.
 
 | File | What it makes |
 | --- | --- |
-| `briefs.json` | The 12 brief cards: kind (campus or everyday), code, title, where, who, what goes wrong and the visitor's task, in English and Czech |
+| `briefs.json` | The 16 brief cards: kind (campus or everyday), code, title, where, who, what goes wrong and the visitor's task, in English and Czech |
 | `build_print.py` | The layout of the brief cards (A6, 4 per page), the interface card (A5 landscape, 2 per page) and its filled-in example, the cover page and the merge |
 | `render.js` | HTML to PDF with Chromium |
 | `out/` | Working files (HTML and PDFs). Not in git |

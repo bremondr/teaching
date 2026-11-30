@@ -10,7 +10,7 @@ What it does:
   3. builds a cover page that says what to print, with page numbers;
   4. merges cover + all PDFs into print-kit-all.pdf (pdfunite from poppler-utils).
 
-Sources: briefs.json (the 12 brief cards, English and Czech) and this file (the layout, the interface card and
+Sources: briefs.json (the 16 brief cards, English and Czech) and this file (the layout, the interface card and
 its filled-in example, the cover). Needs: Python 3, Node with Playwright and Chromium, poppler-utils and the
 fonts Carlito and Liberation Sans.
 """
@@ -129,7 +129,7 @@ def interface_card(y, ex=None):
             f'<div class="top"><div><div class="t">INTERFACE CARD</div>'
             f'<div class="s">KARTA ROZHRANÍ · one per round · a stranger must be able to use your idea from this card and the prototype</div></div>'
             f'<div class="m" style="min-width:36mm">Round / Kolo &nbsp; {r1} 1 &nbsp; {r2} 2</div></div>'
-            f'<div class="meta">{meta("Team", "Tým", "team")}{meta("Brief", "Zadání", "brief")}{meta("Kind of interface", "Druh rozhraní", "kind")}{meta("Idea name", "Název nápadu", "name")}</div>'
+            f'<div class="meta">{meta("Team", "Tým", "team")}{meta("Client or brief", "Klient nebo zadání", "brief")}{meta("Kind of interface", "Druh rozhraní", "kind")}{meta("Idea name", "Název nápadu", "name")}</div>'
             f'{field("How does the user start?", "Jak uživatel začne?", 2, g("start"))}'
             f'{field("How does the user know it worked?", "Jak uživatel pozná, že to zafungovalo?", 2, g("worked"))}'
             f'{field("What happens when it goes wrong?", "Co se stane, když se něco pokazí?", 2, g("wrong"))}'
@@ -148,11 +148,55 @@ def interface_page(ex=None):
 
 
 EXAMPLE = dict(
-    team="Example", brief="Bus stop (not in the deck)", kind="Ambient and calm", name="The glowing pole",
+    team="Example", brief="Bus stop passenger (example)", kind="Ambient and calm", name="The glowing pole",
     start="Walk up to the stop. Nothing to press, nothing to read: the pole already shows a colour.",
     worked="Green glow: a bus in under 3 min. Amber: 3 to 8 min. Off: none soon. A soft chime when it is 1 min away.",
     wrong="Sensor lost: slow red blink, never ‘off’ (off must mean ‘no bus’). No bus for 20 min: blue pulse.",
     changed="", like="Nobody looked at a phone", wish="Colours alone exclude colour-blind visitors", whatif="the pole hummed the minutes?")
+
+
+# ---------------------------------------------------------------- client note slips (10 per page) and debrief card
+SLIP_CSS = """
+.slip{position:absolute;width:105mm;height:59.4mm}
+.sf{position:absolute;inset:3.5mm;border:.6mm solid #2f4550;border-radius:2mm;padding:2.2mm 3.2mm;display:flex;flex-direction:column}
+.st{font-size:10.5pt;font-weight:700;letter-spacing:.6pt;color:#2f4550;line-height:1}.st i{font-weight:400;font-size:8pt;letter-spacing:0}
+.sl{font-size:6.4pt;margin-top:1.6mm;line-height:1.1}.sl i{color:#556}
+.sln{border-bottom:.2mm solid #9aa7ae;height:5.2mm}
+"""
+
+
+def client_slip(x, y):
+    def f(en, cs, n):
+        return f'<div class="sl"><b>{en}</b> <i>/ {cs}</i></div>' + "".join('<div class="sln"></div>' for _ in range(n))
+    return (f'<div class="slip" style="left:{x}mm;top:{y}mm"><div class="sf"><div class="st">CLIENT NOTE <i>· Poznámka klienta</i></div>'
+            f'{f("Name and table", "Jméno a stůl", 1)}{f("Device or service", "Zařízení nebo služba", 1)}'
+            f'{f("What annoys me", "Co mě štve", 2)}{f("The thing I try to do with it (the visitor’s task)", "Co se tím snažím udělat (úkol návštěvníka)", 2)}'
+            f'</div></div>')
+
+
+def client_note_page():
+    slips = "".join(client_slip(105 * (i % 2), 59.4 * (i // 2)) for i in range(10))
+    cuts = ('<div class="cut" style="left:105mm;top:0;height:297mm;border-left-width:.3mm"></div>' +
+            "".join(f'<div class="cut" style="top:{59.4 * r}mm;left:0;width:210mm;border-top-width:.3mm"></div>' for r in range(1, 5)))
+    return f'<style>{CSS}{SLIP_CSS}</style><div class="page">{slips}{cuts}</div>'
+
+
+def debrief_card(y):
+    def box(en, cs, h=34):
+        return f'<div style="flex:1"><div class="lab"><b>{en}</b> <i>/ {cs}</i></div>' + "".join('<div class="ln" style="height:7mm"></div>' for _ in range(round(h / 7))) + "</div>"
+    return (f'<div class="ic" style="top:{y}mm"><div class="fr">'
+            f'<div class="top"><div><div class="t">DEBRIEF</div><div class="s">REFLEXE · answer these four questions as a team, then share</div></div>'
+            f'<div class="m" style="min-width:60mm">Team / Tým<div></div></div></div>'
+            f'<div class="three" style="grid-template-columns:1fr 1fr;gap:5mm 7mm;margin-top:1mm">'
+            f'{box("What changed?", "Co se změnilo?")}{box("What surprised us?", "Co nás překvapilo?")}'
+            f'{box("What is still unclear?", "Co je stále nejasné?")}{box("Do we have a customer?", "Máme zákazníka?")}</div>'
+            f'<div class="foot"><span>Our client would use it · Náš klient by to používal:  ☐ yes / ano   ☐ maybe / možná   ☐ no / ne</span></div>'
+            f'</div></div>')
+
+
+def debrief_page():
+    cut = '<div class="cut" style="top:148.5mm;left:0;width:210mm;border-top-width:.3mm"></div>'
+    return f'<style>{CSS}{CARD_CSS}</style><div class="page">{debrief_card(0)}{debrief_card(148.5)}{cut}</div>'
 
 
 # ---------------------------------------------------------------- cover page and merge
@@ -181,15 +225,17 @@ def main():
     OUT.mkdir()
     dest.mkdir(parents=True, exist_ok=True)
     parts = {"brief-cards-a6": brief_pages(data), "interface-card-a5": interface_page(),
-             "interface-card-example-a5": interface_page(EXAMPLE)}
+             "interface-card-example-a5": interface_page(EXAMPLE), "client-note-slips": client_note_page(), "debrief-card-a5": debrief_page()}
     doc = lambda body: f'<!doctype html><html><head><meta charset="utf-8"></head><body>{body}</body></html>'
     for name, body in parts.items():
         (OUT / f"{name}.html").write_text(doc(body), encoding="utf-8")
     subprocess.run(["node", str(HERE / "render.js"), str(OUT), *parts], check=True)
     n = {name: pdf_pages(OUT / f"{name}.pdf") for name in parts}
     rows = [
-        ("brief-cards-a6.pdf", "12 brief cards, A6, 4 per page, cut apart", f"{n['brief-cards-a6']} pages", "1 set. Each team draws one card; the rest are spare."),
+        ("client-note-slips.pdf", "Client notes for the lecture, 10 slips per page", f"{n['client-note-slips']} page", "3 copies of the page: 30 slips, one per student."),
+        ("brief-cards-a6.pdf", "16 brief cards, A6, 4 per page, cut apart (campus and everyday)", f"{n['brief-cards-a6']} pages", "1 set, the fallback for a team without a usable client note."),
         ("interface-card-a5.pdf", "The card each team fills in, A5 landscape, 2 per page", f"{n['interface-card-a5']} page", "6 copies of the page: 12 cards, 2 per team (one per round)."),
+        ("debrief-card-a5.pdf", "The debrief card, A5 landscape, 2 per page", f"{n['debrief-card-a5']} page", "3 copies of the page: one card per team."),
         ("interface-card-example-a5.pdf", "A filled-in example (a bus stop)", f"{n['interface-card-example-a5']} page", "1 copy, optional: show it for 30 seconds."),
     ]
     (OUT / "cover.html").write_text(doc(cover(rows)), encoding="utf-8")

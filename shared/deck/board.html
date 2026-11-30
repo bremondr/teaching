@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Whiteboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="deck.css">
+<style>
+  body { margin: 0; padding: 16px; }
+  .top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 auto 12px; max-width: 1152px; }
+  .top h1 { font-family: var(--font-display); font-size: 22px; margin: 0 8px 0 0; }
+  .top select { font: inherit; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
+  #fit { width: 1152px; transform-origin: 0 0; background: var(--stage); color: var(--stage-fg); border-radius: 18px; padding: 24px; box-sizing: content-box; font-family: var(--font-body); }
+  #fit button { font: inherit; font-weight: 700; color: var(--stage-fg); background: transparent; border: 3px solid var(--stage-dim); border-radius: 999px; padding: 4px 16px; cursor: pointer; font-size: 22px; }
+  #fit button:hover { border-color: var(--stage-hi); }
+  #fit h2 { font-family: var(--font-display); margin: 0 0 10px; font-size: 40px; }
+  #fit p { font-size: 22px; }
+</style>
+</head>
+<body>
+<div class="top"><h1 id="t">Whiteboard</h1><label for="key" id="kl">Board</label><select id="key"></select></div>
+<div id="wrap"><div id="fit"><div id="box"></div></div></div>
+<script src="board.js"></script>
+<script>
+  // The board page for a second computer. Open it, press "Pair another computer", choose "Enter a code" and paste the
+  // code that the slide computer shows. Then write on either computer. ?key=safari picks the board, ?lang=cs the language.
+  (function () {
+    var q = new URLSearchParams(location.search), lang = q.get("lang") === "en" ? "en" : "cs";
+    var KEYS = (q.get("keys") || "safari,groups,debrief,lab").split(",").filter(Boolean);
+    var key = q.get("key") || KEYS[0]; if (KEYS.indexOf(key) < 0) KEYS.unshift(key);
+    var sel = document.getElementById("key"), cleanup = null;
+    document.documentElement.lang = lang; document.getElementById("t").textContent = lang === "cs" ? "Tabule" : "Whiteboard"; document.getElementById("kl").textContent = lang === "cs" ? "Tabule" : "Board";
+    KEYS.forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = k; sel.appendChild(o); }); sel.value = key;
+    function fit() { var f = document.getElementById("fit"), s = Math.min(1, (window.innerWidth - 32) / (1152 + 48)); f.style.transform = "scale(" + s + ")"; document.getElementById("wrap").style.height = (f.offsetHeight * s) + "px"; }
+    function show() {
+      if (cleanup) cleanup(); var box = document.getElementById("box"); box.textContent = "";
+      cleanup = DeckBoard.mount(box, { lang: lang }, { key: sel.value, pairFirst: true });
+      fit(); setTimeout(fit, 300);
+    }
+    sel.addEventListener("change", show); window.addEventListener("resize", fit); show();
+  })();
+</script>
+</body>
+</html>

@@ -2,238 +2,246 @@
 // Edit this file, not the engine. Every slide: id, min (planned minutes, they add up to the 90 minute slot),
 // kicker (small label), title (used in the outline), body (HTML) or render, notes (HTML, presenter view only).
 // Timers: <div class="dk-timer" data-seconds="180"></div>. The plan clock in the presenter view compares the real time with `min`.
+// Interactive slides: the sorting game (DeckWidgets.sorter), whiteboards (DeckBoard.mount) and the card dealer (DeckWidgets.dealer).
 
 (function () {
   "use strict";
   var Q = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>';
   function L(en, cs) { return { en: en, cs: cs }; }
-  function timer(sec, id) { return '<div class="dk-timer" data-seconds="' + sec + '"' + (id ? ' data-id="' + id + '"' : "") + "></div>"; }
+  function timer(sec) { return '<div class="dk-timer" data-seconds="' + sec + '"></div>'; }
   function ul(a) { return "<ul>" + a.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>"; }
   function ol(a) { return "<ol>" + a.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>"; }
   function call(t) { return '<div class="dk-callout">' + Q + '<p class="dk-big">' + t + "</p></div>"; }
   function cols(a, b) { return '<div class="dk-cols"><div>' + a + "</div><div>" + b + "</div></div>"; }
   function notes(en, cs) { return L("<p>" + en.join("</p><p>") + "</p>", "<p>" + cs.join("</p><p>") + "</p>"); }
+  function step(en, cs, enList, csList, sec) { return { en: cols("<h2>" + en + "</h2>" + ul(enList), timer(sec)), cs: cols("<h2>" + cs + "</h2>" + ul(csList), timer(sec)) }; }
 
   var K = {
     warm: L("Warm-up", "Rozehřátí"), ux: L("What is UX", "Co je UX"), proc: L("Design process", "Designový proces"),
-    beyond: L("Beyond the screen", "Mimo obrazovku"), wrap: L("Wrap-up", "Závěr")
+    beyond: L("Beyond the screen", "Mimo obrazovku"), access: L("Who is left out", "Kdo zůstane stranou"), wrap: L("Wrap-up", "Závěr")
   };
 
-  var H10 = [
-    ["Visibility of system status", "Viditelnost stavu systému"], ["Match with the real world", "Soulad se skutečným světem"],
-    ["User control and freedom", "Kontrola a svoboda uživatele"], ["Consistency and standards", "Konzistence a standardy"],
-    ["Error prevention", "Prevence chyb"], ["Recognition, not recall", "Rozpoznání místo vzpomínání"],
-    ["Flexibility and efficiency", "Flexibilita a efektivita"], ["Minimalist design", "Minimalistický design"],
-    ["Help with errors", "Pomoc při chybách"], ["Help and documentation", "Nápověda a dokumentace"]
+  // 22 real examples, in a mixed order on purpose: the room groups them into kinds.
+  var EXAMPLES = [
+    ["⌚", "Smartwatch", "Chytré hodinky"], ["🏧", "ATM", "Bankomat"], ["🗣️", "Smart speaker", "Chytrý reproduktor"], ["🥽", "VR headset game", "Hra ve VR headsetu"],
+    ["🎛️", "Thermostat dial", "Kolečko termostatu"], ["💡", "Lamp that shows the weather", "Lampa ukazující počasí"], ["🖐️", "Touchless tap", "Bezdotykový kohoutek"],
+    ["🎫", "Ticket machine", "Automat na jízdenky"], ["📱", "AR game on a phone", "AR hra v telefonu"], ["🚗", "Car voice control", "Hlasové ovládání v autě"],
+    ["🧸", "Figurine music player", "Přehrávač s figurkami"], ["💍", "Smart ring", "Chytrý prsten"], ["🛒", "Self-checkout", "Samoobslužná pokladna"],
+    ["🎮", "Motion games", "Pohybové hry"], ["📬", "Light that glows when mail comes", "Světlo při nové poště"], ["🎚️", "Mixing desk", "Mixážní pult"],
+    ["🕶️", "AR glasses", "AR brýle"], ["🎙️", "Voice assistant in the phone", "Hlasový asistent v telefonu"], ["🦶", "Car boot opened by a kick", "Kufr auta otevřený kopnutím"],
+    ["📷", "Parking barrier with a camera", "Závora s kamerou"], ["📿", "Fitness band that vibrates", "Fitness náramek, který vibruje"], ["🔊", "Light that turns red when it is loud", "Světlo, které zčervená při hluku"]
   ];
-  function tenList(lang) {
-    var i = lang === "cs" ? 1 : 0, half = H10.map(function (h) { return "<li>" + h[i] + "</li>"; });
-    return '<div class="dk-cols"><ol class="dk-small" start="1">' + half.slice(0, 5).join("") + '</ol><ol class="dk-small" start="6">' + half.slice(5).join("") + "</ol></div>";
+  var SEED = EXAMPLES.map(function (e) { return { text: { en: e[0] + " " + e[1], cs: e[0] + " " + e[2] }, c: "hi" }; });
+
+  function examplesGrid(box, ctx) {
+    var lang = ctx.lang === "cs" ? "cs" : "en", h = document.createElement("h2");
+    h.textContent = lang === "cs" ? "Co z toho jste použili?" : "Which of these have you used?"; box.appendChild(h);
+    var g = document.createElement("div"); g.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:6px 28px;margin-top:12px;grid-auto-flow:column;grid-template-rows:repeat(8,auto)";
+    EXAMPLES.forEach(function (e) { var d = document.createElement("div"); d.style.cssText = "font-size:25px;line-height:1.2"; d.textContent = e[0] + " " + (lang === "cs" ? e[2] : e[1]); g.appendChild(d); });
+    box.appendChild(g);
+    var p = document.createElement("p"); p.className = "dk-small"; p.style.marginTop = "12px"; p.textContent = lang === "cs" ? "Zvedněte ruku u každého, co jste tento týden použili." : "Hands up for every one you used this week."; box.appendChild(p);
   }
 
-  // The tour of seven interface types: a list from the shared modality data.
-  function tour(box, ctx) {
-    var lang = ctx.lang === "cs" ? "cs" : "en";
-    var h = document.createElement("h2"); h.textContent = lang === "cs" ? "Sedm druhů rozhraní bez klasické obrazovky" : "Seven kinds of interface that are not a screen"; box.appendChild(h);
-    var u = document.createElement("ul");
-    window.UXModalities.forEach(function (m) {
-      var li = document.createElement("li"); li.style.fontSize = "30px";
-      var b = document.createElement("b"); b.textContent = m.mark + " " + m.title[lang] + ": ";
-      li.appendChild(b); li.appendChild(document.createTextNode(m.eg[lang])); u.appendChild(li);
-    });
-    box.appendChild(u);
-    var q = document.createElement("p"); q.className = "dk-small"; q.style.marginTop = "14px";
-    q.textContent = lang === "cs" ? "Zvedněte ruku u těch, které jste tento týden použili." : "Hands up for every one you used this week.";
-    box.appendChild(q);
-  }
+  var SORT_ZONES = [{ id: "ui", label: L("UI", "UI") }, { id: "both", label: L("Both", "Obojí") }, { id: "ux", label: L("UX only", "Jen UX") }];
+  var SORT_CARDS = [
+    { id: "s1", answer: "both", text: L("The button is green", "Tlačítko je zelené"), why: L("The colour is UI. Contrast and meaning make it UX.", "Barva je UI. Kontrast a význam jsou UX.") },
+    { id: "s2", answer: "ux", text: L("The canteen queue takes 15 minutes", "Fronta v kantýně trvá 15 minut"), why: L("No interface at all, and it is still your experience.", "Žádné rozhraní, a přesto je to váš zážitek.") },
+    { id: "s3", answer: "both", text: L("The error says “Something went wrong”", "Chyba říká „Něco se pokazilo“"), why: L("Words are interface. The feeling afterwards is UX.", "Slova jsou rozhraní. Pocit po přečtení je UX.") },
+    { id: "s4", answer: "both", text: L("The app loads for 8 seconds", "Aplikace se načítá 8 sekund"), why: L("Speed is not drawn anywhere, but you feel it.", "Rychlost nikde nenakreslíte, ale cítíte ji.") },
+    { id: "s5", answer: "ux", text: L("The barista gets your name wrong", "Barista si splete vaše jméno"), why: L("A service. There is no interface.", "Služba. Žádné rozhraní tu není.") },
+    { id: "s6", answer: "both", text: L("The icon is too small to tap", "Ikona je příliš malá na klepnutí"), why: L("A UI choice with a direct UX cost.", "Rozhodnutí v UI s přímou cenou v UX.") }
+  ];
+  var BOARD_NOTE_EN = "Write with the pen, add notes, move them. Pair another computer to write from there.";
 
   window.LECTURE_SLIDES = [
     { id: "open", min: 1, kicker: K.warm, title: L("UX beyond the screen", "UX mimo obrazovku"),
       body: L('<h1>UX beyond the screen</h1><p>Interactive lecture · BI-MVT</p><p class="dk-small">You will use a pen today, not only your ears.</p>',
               '<h1>UX mimo obrazovku</h1><p>Interaktivní přednáška · BI-MVT</p><p class="dk-small">Dnes budete používat tužku, ne jen uši.</p>'),
-      notes: notes(["Welcome. Say the deal: about every 10 minutes you will do something, nothing is graded and nobody has to draw well.",
-                    "Tables stay as they are. Each table needs paper (A4, several sheets), a few pens, and later sticky notes if you have them. Show the plan in one sentence: UX, then the design process in 25 minutes, then interfaces without screens."],
-                   ["Přivítání. Řekněte pravidla hry: zhruba po deseti minutách si něco zkusíte, nic se nehodnotí a nikdo nemusí umět kreslit.",
-                    "Stoly zůstávají, jak jsou. Každý stůl potřebuje papíry A4 (víc archů), pár propisek a později lepicí papírky, pokud je máte. Plán jednou větou: UX, pak designový proces za 25 minut, pak rozhraní bez obrazovek."]) },
+      notes: notes(["Welcome. Say the deal: about every ten minutes the room does something, nothing is graded, nobody has to draw well. The lecture and the practice are one session with a short break between them.",
+                    "Tables stay as they are. Every table needs A4 paper and pens. Hand out the printed client notes (print kit of the redesign lab): each student writes on one later in this block, and these notes become the clients of the practice. Plan: day safari, UI or UX game, the design process in pairs, real examples of non-screen interfaces, an accessibility game, a break.",
+                    "Setup check: the deck runs on your Surface (touch). Have the board page ready on a second computer if you want to write from there (the “Pair another computer” button on a board slide)."],
+                   ["Přivítání. Řekněte pravidla hry: zhruba po deseti minutách si místnost něco vyzkouší, nic se nehodnotí a nikdo nemusí umět kreslit. Přednáška a cvičení jsou jedna lekce s krátkou pauzou mezi nimi.",
+                    "Stoly zůstávají, jak jsou. Každý stůl potřebuje papíry A4 a propisky. Rozdejte vytištěné poznámky klienta (tisková sada laboratoře přepracování): každý student jednu napíše později v tomto bloku a tyto poznámky se stanou klienty cvičení. Plán: safari po dni, hra UI nebo UX, designový proces ve dvojicích, skutečné příklady rozhraní bez obrazovky, hra o přístupnosti, pauza.",
+                    "Kontrola techniky: prezentace běží na Surface (dotyk). Chcete-li psát z druhého počítače, připravte si na něm stránku tabule (tlačítko „Spárovat další počítač“ na slidu s tabulí)."]) },
 
-    { id: "safari", min: 6, kicker: K.warm, title: L("Room safari", "Safari po místnosti"),
-      body: L(cols("<h2>Room safari</h2>" + ul(["In pairs, look around this room.", "Find one thing that works well and one that annoys you.", "Why? Who is it designed for?"]), timer(180)),
-              cols("<h2>Safari po místnosti</h2>" + ul(["Ve dvojicích se podívejte kolem sebe.", "Najděte jednu věc, která funguje dobře, a jednu, která vás štve.", "Proč? Pro koho je navržená?"]), timer(180))),
-      notes: notes(["Start the 3 minute clock. Typical finds: the door that needs a push or a pull, the projector remote, the light switches, the window blinds, the chairs.",
-                    "After the clock take 3 or 4 pairs, 30 seconds each. Write the words they use on the board: confusing, obvious, annoying, comfortable. Those are experience words, and we use them in the next slides.",
-                    "Tip: ask one pair for an object nobody designed for them. That prepares the point that every interface has a user it was made for."],
-                   ["Spusťte 3minutové odpočítávání. Obvyklé nálezy: dveře, u kterých nevíte, jestli tlačit, nebo táhnout, dálkový ovladač projektoru, vypínače, žaluzie, židle.",
-                    "Po odpočtu vezměte 3 až 4 dvojice, každou na 30 sekund. Slova, která použijí, pište na tabuli: matoucí, zřejmé, otravné, pohodlné. To jsou slova o zážitku a použijeme je v dalších slidech.",
-                    "Tip: zeptejte se jedné dvojice na věc, která nebyla navržená pro ně. Připravíte tím poznatek, že každé rozhraní má uživatele, pro kterého vzniklo."]) },
+    { id: "safari", min: 3, kicker: K.warm, title: L("Day safari", "Safari po dni"),
+      body: L(cols("<h2>Day safari</h2>" + ul(["In pairs, walk through your day so far: from the alarm to this room", "Find one thing that worked and one that annoyed you", "Write what annoys you on a client note"]), timer(180)),
+              cols("<h2>Safari po dni</h2>" + ul(["Ve dvojicích projděte dnešní den od budíku po tuto místnost", "Najděte jednu věc, která fungovala, a jednu, která vás štvala", "To, co vás štve, napište na poznámku klienta"]), timer(180))),
+      notes: notes(["Start the 3 minute clock. Prompt: alarm, shower, breakfast, transport, door, ticket, coffee machine, the building. Not only apps: a door, a kettle, a ticket gate count.",
+                    "The client note is a printed slip: name, table number, the device or service, what annoys me, the thing I try to do with it. Each student writes ONE. You collect them at the end of the lecture; in the break you sort them into piles by table, and in the practice the team at table N gets the notes of table N−1. Say this now, so that students pick something they can explain.",
+                    "Examples to suggest if they are stuck: the printer, the dorm laundry, a ticket machine, the lecture-hall projector, a smart speaker that does not understand them, the self-checkout."],
+                   ["Spusťte 3minutové odpočítávání. Nápověda: budík, sprcha, snídaně, doprava, dveře, jízdenka, kávovar, budova. Nejen aplikace: dveře, konvice nebo turniket se počítají.",
+                    "Poznámka klienta je vytištěný lístek: jméno, číslo stolu, zařízení nebo služba, co mě štve, co se tím snažím udělat. Každý student napíše JEDNU. Na konci přednášky je vyberete, o přestávce je roztřídíte na hromádky podle stolů a v praktickém cvičení dostane tým u stolu N poznámky ze stolu N−1. Řekněte to hned, ať si vyberou něco, co umí vysvětlit.",
+                    "Příklady, pokud se zasekli: tiskárna, kolejní prádelna, automat na jízdenky, projektor v sále, chytrý reproduktor, který jim nerozumí, samoobslužná pokladna."]) },
 
-    { id: "uiux-task", min: 4, kicker: K.ux, title: L("UI, UX or both?", "UI, UX, nebo obojí?"),
-      body: L("<h2>UI, UX or both?</h2><p>Each table writes <b>UI</b>, <b>UX</b> or <b>both</b> for each line. You have 2 minutes.</p>" + ol(["The button is green", "The canteen queue takes 15 minutes", "The error says “Something went wrong”", "The app loads for 8 seconds", "The barista gets your name wrong"]),
-              "<h2>UI, UX, nebo obojí?</h2><p>Každý stůl napíše ke každému řádku <b>UI</b>, <b>UX</b> nebo <b>obojí</b>. Máte 2 minuty.</p>" + ol(["Tlačítko je zelené", "Fronta v kantýně trvá 15 minut", "Chybová hláška říká „Něco se pokazilo“", "Aplikace se načítá 8 sekund", "Barista si splete vaše jméno"])),
-      notes: notes(["Let tables argue; the disagreement is the point. Take answers by show of hands per line, do not give the answer yet.",
-                    "Where it lands: 1 both (the colour is UI, but contrast and meaning are UX), 2 UX only (no interface at all, the queue is still your experience), 3 both (words are interface, and the feeling afterwards is UX), 4 both (speed is not drawn anywhere, but you feel it), 5 UX only (service, no interface).",
-                    "Do not explain more than a sentence per line. The next slide gives the picture."],
-                   ["Nechte stoly hádat se, právě nesouhlas je cílem. Odpovědi zjistěte zvednutím ruky ke každému řádku, správnou odpověď zatím neříkejte.",
-                    "Kam to spadá: 1 obojí (barva je UI, ale kontrast a význam jsou UX), 2 jen UX (žádné rozhraní tu není, fronta je přesto váš zážitek), 3 obojí (slova jsou rozhraní, pocit po přečtení je UX), 4 obojí (rychlost nikde nenakreslíte, ale cítíte ji), 5 jen UX (služba, žádné rozhraní).",
-                    "U každého řádku stačí jedna věta. Obrázek dá další slide."]) },
+    { id: "board-safari", min: 2, kicker: K.warm, title: L("What worked, what annoyed", "Co fungovalo, co štvalo"),
+      render: function (box, ctx) { return window.DeckBoard.mount(box, ctx, { key: "safari", heading: L("Worked · Annoyed", "Fungovalo · Štvalo"), seed: [{ text: L("✓ worked", "✓ fungovalo"), x: 20, y: 12, c: "hi" }, { text: L("✗ annoyed", "✗ štvalo"), x: 620, y: 12, c: "bad" }] }); },
+      notes: notes(["Three or four pairs call out what they found, 30 seconds each. You write each on a note (the pen works too) and move it under ✓ or ✗. You can write from the Surface here, or from a second computer: press “Pair another computer”, choose “Show a code”, open the page it shows on the other computer, choose “Enter a code”, paste, and paste the answer back (about 570 characters each way; send them over any chat).",
+                    "Look for the words the room uses: confusing, obvious, annoying, comfortable. Point out that most of the annoying things are not screens."],
+                   ["Tři nebo čtyři dvojice řeknou, co našly, každá 30 sekund. Zapíšete každé na papírek (funguje i pero) a přesunete pod ✓ nebo ✗. Můžete psát na Surface, nebo z druhého počítače: stiskněte „Spárovat další počítač“, zvolte „Ukázat kód“, na druhém počítači otevřete zobrazenou stránku, zvolte „Zadat kód“, vložte ho a vložte zpět odpověď (zhruba 570 znaků každým směrem; pošlete je libovolným chatem).",
+                    "Všímejte si slov, která místnost používá: matoucí, zřejmé, otravné, pohodlné. Upozorněte, že většina otravných věcí nejsou obrazovky."]) },
 
-    { id: "uiux-def", min: 4, kicker: K.ux, title: L("UI inside UX", "UI uvnitř UX"),
+    { id: "sort-intro", min: 1, kicker: K.ux, title: L("UI or UX?", "UI, nebo UX?"),
+      body: L(call("UI or UX? You decide."), call("UI, nebo UX? Rozhodnete vy.")),
+      notes: notes(["Explain the game in one minute. Six statements. For each one every table decides in secret: UI (what you see or touch), UX only (an experience with no interface at all), or both. Write U, B or X on paper. One table drags the card on the touch screen, we reveal.",
+                    "Tables that are right keep a point on their paper."],
+                   ["Hru vysvětlete za minutu. Šest tvrzení. U každého se každý stůl potají rozhodne: UI (to, co vidíte nebo čeho se dotknete), jen UX (zážitek bez jakéhokoli rozhraní), nebo obojí. Napíšou na papír U, B nebo X. Jeden stůl přetáhne kartu na dotykové obrazovce a odhalíme.",
+                    "Stoly, které mají pravdu, si zapíší bod."]) },
+
+    { id: "sort-game", min: 7, kicker: K.ux, title: L("The sorting game", "Třídicí hra"),
+      render: function (box, ctx) { return window.DeckWidgets.sorter(box, ctx, { key: "mvt-lecture", heading: L("Drag it where it belongs", "Přetáhněte to, kam to patří"), zones: SORT_ZONES, cards: SORT_CARDS }); },
+      notes: notes(["Run the six cards one at a time: tables write their letter (20 seconds), call a table number, that table drags the card to a zone on the Surface (the room may object), press ‘Reveal next’ and read the reason aloud. ‘Reveal all’ if you are short of time. ‘Reset’ for a second class.",
+                    "Edge cases invite argument (is a green button ‘both’?). Let two tables defend their view for 20 seconds before you reveal. The window on the projector follows the Surface, and either one can be touched."],
+                   ["Projděte šest karet po jedné: stoly napíšou své písmeno (20 sekund), vyvolejte číslo stolu, ten přetáhne kartu do zóny na Surface (místnost může protestovat), stiskněte „Odhalit další“ a přečtěte důvod nahlas. „Odhalit vše“, pokud chybí čas. „Znovu“ pro druhou třídu.",
+                    "Hraniční případy vyvolávají spor (je zelené tlačítko „obojí“?). Nechte dva stoly hájit svůj názor 20 sekund, než odhalíte. Okno na projektoru sleduje Surface a dotknout se lze obou."]) },
+
+    { id: "sort-rings", min: 2, kicker: K.ux, title: L("UI inside UX", "UI uvnitř UX"),
       body: L(cols("<h2>UI is the part you touch.</h2><p>UX is everything you go through: before, during and after.</p>",
                    '<div style="border:5px solid var(--stage-hi);border-radius:28px;padding:22px;display:grid;gap:14px"><div class="dk-small">Service</div><div style="border:5px solid var(--stage-fg);border-radius:22px;padding:18px;display:grid;gap:12px"><div class="dk-small">UX</div><div style="border:5px solid var(--stage-dim);border-radius:16px;padding:14px"><b style="font-size:40px">UI</b></div></div></div>'),
               cols("<h2>UI je to, čeho se dotýkáte.</h2><p>UX je všechno, čím procházíte: před, během a po.</p>",
                    '<div style="border:5px solid var(--stage-hi);border-radius:28px;padding:22px;display:grid;gap:14px"><div class="dk-small">Služba</div><div style="border:5px solid var(--stage-fg);border-radius:22px;padding:18px;display:grid;gap:12px"><div class="dk-small">UX</div><div style="border:5px solid var(--stage-dim);border-radius:16px;padding:14px"><b style="font-size:40px">UI</b></div></div></div>')),
-      notes: notes(["Give the answers to the previous slide now, one line each, with the nested picture as the map: the queue and the barista live in the outer ring, the button colour in the inner one.",
-                    "Say plainly that this is a teaching simplification: experts define UX in slightly different words (Nielsen Norman Group: all aspects of the person's interaction with the company, its services and its products). Paraphrase, do not read a definition aloud.",
-                    "Bridge: you cannot design a good experience by decorating the UI. You need a process. That is the next 25 minutes."],
-                   ["Teď řekněte odpovědi k předchozímu slidu, po jedné větě, a použijte obrázek jako mapu: fronta a barista leží ve vnějším kruhu, barva tlačítka ve vnitřním.",
-                    "Řekněte otevřeně, že jde o zjednodušení pro výuku: odborníci definují UX trochu jinými slovy (Nielsen Norman Group: všechny aspekty interakce člověka s firmou, jejími službami a produkty). Parafrázujte, definici nečtěte nahlas.",
-                    "Přechod: dobré UX nevytvoříte ozdobením UI. Potřebujete proces. A to je dalších 25 minut."]) },
+      notes: notes(["The picture is the map of what the game just showed: the queue and the barista live in the outer ring, the button colour in the inner one. Say plainly that it is a simplification: experts define UX in slightly different words (Nielsen Norman Group: all aspects of the person’s interaction with the company, its services and its products). Paraphrase, do not read a definition.",
+                    "Bridge: you do not get a good experience by decorating the UI. You need a process. That is the next 26 minutes."],
+                   ["Obrázek je mapa toho, co hra právě ukázala: fronta a barista leží ve vnějším kruhu, barva tlačítka ve vnitřním. Řekněte otevřeně, že jde o zjednodušení: odborníci definují UX trochu jinými slovy (Nielsen Norman Group: všechny aspekty interakce člověka s firmou, jejími službami a produkty). Parafrázujte, definici nečtěte.",
+                    "Přechod: dobré UX nevytvoříte ozdobením UI. Potřebujete proces. A to je dalších 26 minut."]) },
 
     { id: "proc", min: 3, kicker: K.proc, title: L("Six steps, one loop", "Šest kroků, jedna smyčka"),
-      body: L(cols("<h2>Design is a loop</h2><p>We run all six steps now, in pairs, in 25 minutes.</p>", ol(["Understand", "Define", "Sketch", "Decide", "Prototype", "Validate"])),
-              cols("<h2>Design je smyčka</h2><p>Teď projdeme všech šest kroků, ve dvojicích, za 25 minut.</p>", ol(["Pochopit", "Definovat", "Skicovat", "Rozhodnout", "Prototypovat", "Ověřit"]))),
-      notes: notes(["Keep it to 2 minutes. Draw the arrow from step 6 back to step 1 on the board: validation sends you back.",
-                    "The steps are the same ones as in the longer Introduction to UX lecture: understand, define, sketch, decide, prototype, validate. Each step has one method that we use right now.",
-                    "The pairs are the pairs from the safari. If a pair has only one person, join a trio: the third person watches and reports."],
-                   ["Držte se dvou minut. Na tabuli nakreslete šipku z kroku 6 zpět na krok 1: ověření vás posílá zpátky.",
-                    "Kroky jsou stejné jako v delší přednášce Úvod do UX: pochopit, definovat, skicovat, rozhodnout, prototypovat, ověřit. Ke každému kroku použijeme jednu metodu.",
-                    "Dvojice zůstávají ze safari. Kdo je sám, přidá se do trojice: třetí člověk pozoruje a referuje."]) },
+      body: L(cols("<h2>Design is a loop</h2><p>We run all six steps now, in pairs, in about 25 minutes.</p>", ol(["Understand", "Define", "Sketch", "Decide", "Prototype", "Validate"])),
+              cols("<h2>Design je smyčka</h2><p>Teď projdeme všech šest kroků, ve dvojicích, zhruba za 25 minut.</p>", ol(["Pochopit", "Definovat", "Skicovat", "Rozhodnout", "Prototypovat", "Ověřit"]))),
+      notes: notes(["Keep it short. Draw the arrow from step 6 back to step 1 on a flipchart or the board: validation sends you back. Each step has one method that we use right now.",
+                    "The pairs are the pairs from the safari. A person without a partner joins a pair and becomes the observer."],
+                   ["Buďte stručný. Na flipchart nebo tabuli nakreslete šipku z kroku 6 zpět na krok 1: ověření vás posílá zpátky. Ke každému kroku použijeme jednu metodu.",
+                    "Dvojice jsou ze safari. Kdo nemá partnera, přidá se k dvojici a bude pozorovatel."]) },
 
-    { id: "brief", min: 1, kicker: K.proc, title: L("The brief", "Zadání"),
-      body: L(call("Design a better lunch on a school day for your partner"), call("Navrhněte lepší oběd ve školním dni pro svého partnera")),
-      notes: notes(["Read it aloud and say: the partner is the user, and you cannot design for them without asking.",
-                    "If the room has many people who bring their own lunch, that is fine: the brief is about the experience of eating, not about the canteen."],
-                   ["Přečtěte zadání nahlas a řekněte: partner je uživatel a bez ptaní se pro něj nedá navrhovat.",
-                    "Pokud si v místnosti mnoho lidí nosí oběd z domova, nevadí to: zadání je o zážitku z jídla, ne o kantýně."]) },
+    { id: "brief", min: 2, kicker: K.proc, title: L("Pick a brief", "Vyberte si zadání"),
+      body: { en: "<h2>Design it for your partner</h2><p>Pick one together:</p>" + ul(["A better lunch on a school day", "A better way to wake up", "A better way to get to school"]),
+              cs: "<h2>Navrhněte to pro svého partnera</h2><p>Společně si vyberte jedno:</p>" + ul(["Lepší oběd ve školním dni", "Lepší způsob, jak se vzbudit", "Lepší cesta do školy"]) },
+      notes: notes(["Each pair picks one of the three. The partner is the user: you cannot design for them without asking. The three briefs all work without any research, and the second one (waking up) is not a screen problem by nature, which sets up the examples later.",
+                    "If a pair has a task of its own that is just as small, let them use it."],
+                   ["Každá dvojice si vybere jedno ze tří. Partner je uživatel: bez ptaní se pro něj nedá navrhovat. Všechna tři zadání fungují bez jakéhokoli výzkumu a druhé (vstávání) není ze své podstaty problém obrazovky, což připraví příklady později.",
+                    "Má-li dvojice vlastní, stejně malé zadání, nechte ji ho použít."]) },
 
-    { id: "understand", min: 5, kicker: K.proc, title: L("1 Understand", "1 Pochopit"),
-      body: L(cols("<h2>1 Understand</h2>" + ul(["Interview your partner: 2 minutes each", "“Tell me about the last time you had lunch at school.”", "Ask why. Do not suggest solutions."]), timer(120)),
-              cols("<h2>1 Pochopit</h2>" + ul(["Veďte rozhovor s partnerem: každý 2 minuty", "„Vyprávěj mi o posledním obědě ve škole.“", "Ptejte se proč. Nenavrhujte řešení."]), timer(120))),
-      notes: notes(["Run the clock twice: first A interviews B, then switch. Say ‘switch’ loudly at the end of the first round.",
-                    "Walk round and listen. Typical mistakes: pairs start to solve (‘you should try the new place’) or ask yes/no questions. Remind them: why, tell me more, what happened next.",
-                    "Each person takes notes on paper: three things the partner said that surprised them."],
-                   ["Spusťte odpočet dvakrát: nejdřív A ptá se B, pak se vymění. Na konci prvního kola hlasitě řekněte „výměna“.",
-                    "Projděte místností a poslouchejte. Typické chyby: dvojice začnou rovnou řešit („zkus tu novou restauraci“) nebo kladou otázky na ano/ne. Připomeňte: proč, řekni mi víc, co se stalo potom.",
-                    "Každý si na papír zapisuje tři věci, které ho u partnera překvapily."]) },
+    { id: "understand", min: 4, kicker: K.proc, title: L("1 Understand", "1 Pochopit"),
+      body: step("1 Understand", "1 Pochopit", ["Interview your partner: 2 minutes each", "“Tell me about the last time you did this.”", "Ask why. Do not suggest solutions."], ["Veďte rozhovor s partnerem: každý 2 minuty", "„Vyprávěj mi o posledním případu.“", "Ptejte se proč. Nenavrhujte řešení."], 120),
+      notes: notes(["Run the clock twice: A interviews B, then swap. Say ‘switch’ loudly. Walk round and listen; the typical mistake is solving (‘you should try…’) or asking yes/no questions. Remind them: why, tell me more, what happened next.",
+                    "Each person writes down three things the partner said that surprised them."],
+                   ["Spusťte odpočet dvakrát: A ptá se B, pak výměna. Hlasitě řekněte „výměna“. Procházejte a poslouchejte; typická chyba je řešení („zkus…“) nebo otázky na ano/ne. Připomeňte: proč, řekni mi víc, co se stalo potom.",
+                    "Každý si zapíše tři věci, které ho u partnera překvapily."]) },
 
-    { id: "define", min: 3, kicker: K.proc, title: L("2 Define", "2 Definovat"),
-      body: L(cols("<h2>2 Define</h2><p>Finish the sentence about your partner:</p><p class=\"dk-big\" style=\"font-size:44px\">… needs a way to ______ because ______.</p>", timer(120)),
-              cols("<h2>2 Definovat</h2><p>Dokončete větu o svém partnerovi:</p><p class=\"dk-big\" style=\"font-size:44px\">… potřebuje způsob, jak ______, protože ______.</p>", timer(120))),
-      notes: notes(["One sentence per person, written on paper and read to the partner. The ‘because’ is the insight: it should be something the partner said, not a guess.",
-                    "Good: ‘needs a way to eat in 20 minutes because the queue eats half of the break’. Weak: ‘needs a better canteen’ (that is already a solution)."],
-                   ["Jedna věta na člověka, napsaná na papír a přečtená partnerovi. Část „protože“ je poznatek: má vycházet z toho, co partner řekl, ne z odhadu.",
-                    "Dobře: „potřebuje způsob, jak se najíst za 20 minut, protože fronta sežere polovinu přestávky“. Slabě: „potřebuje lepší kantýnu“ (to už je řešení)."]) },
+    { id: "define", min: 2, kicker: K.proc, title: L("2 Define", "2 Definovat"),
+      body: { en: cols("<h2>2 Define</h2><p>Finish the sentence about your partner:</p><p class=\"dk-big\" style=\"font-size:42px\">… needs a way to ______ because ______.</p>", timer(120)),
+              cs: cols("<h2>2 Definovat</h2><p>Dokončete větu o svém partnerovi:</p><p class=\"dk-big\" style=\"font-size:42px\">… potřebuje způsob, jak ______, protože ______.</p>", timer(120)) },
+      notes: notes(["One sentence per person, read to the partner. The ‘because’ is the insight and must come from what the partner said. Good: ‘needs a way to eat in 20 minutes because the queue eats half the break’. Weak: ‘needs a better canteen’ (already a solution)."],
+                   ["Jedna věta na člověka, přečtená partnerovi. Část „protože“ je poznatek a musí vycházet z toho, co partner řekl. Dobře: „potřebuje způsob, jak se najíst za 20 minut, protože fronta sežere půlku přestávky“. Slabě: „potřebuje lepší kantýnu“ (to už je řešení)."]) },
 
-    { id: "sketch", min: 4, kicker: K.proc, title: L("3 Sketch", "3 Skicovat"),
-      body: L(cols("<h2>3 Sketch</h2>" + ul(["Fold the paper into four boxes", "Draw four different ideas, one per box", "Silly is allowed. Words and arrows are allowed."]), timer(180)),
-              cols("<h2>3 Skicovat</h2>" + ul(["Přeložte papír na čtyři políčka", "Nakreslete čtyři různé nápady, jeden do každého políčka", "Hloupé je dovoleno. Slova a šipky taky."]), timer(180))),
-      notes: notes(["Show how to fold the sheet. Aim for four really different ideas, not four versions of one. Call ‘one minute left’.",
-                    "If someone says they cannot draw: stick figures and boxes are enough, this is a thinking tool, not a drawing."],
-                   ["Ukažte, jak se papír přeloží. Cílem jsou čtyři skutečně odlišné nápady, ne čtyři verze jednoho. Zavolejte „ještě minuta“.",
-                    "Kdo říká, že neumí kreslit: stačí panáčci a krabice, je to nástroj na přemýšlení, ne kresba."]) },
+    { id: "sketch", min: 3, kicker: K.proc, title: L("3 Sketch", "3 Skicovat"),
+      body: step("3 Sketch", "3 Skicovat", ["Fold the paper into four boxes", "Four different ideas, one per box", "Silly is allowed. Words and arrows too."], ["Přeložte papír na čtyři políčka", "Čtyři různé nápady, jeden do každého", "Hloupé je dovoleno. Slova a šipky taky."], 180),
+      notes: notes(["Show how to fold the sheet. Aim for four really different ideas, not four versions of one. Call ‘one minute left’. If someone says they cannot draw: stick figures and boxes are enough."],
+                   ["Ukažte, jak se papír přeloží. Cílem jsou čtyři skutečně odlišné nápady, ne čtyři verze jednoho. Zavolejte „ještě minuta“. Kdo říká, že neumí kreslit: stačí panáčci a krabice."]) },
 
-    { id: "decide", min: 2, kicker: K.proc, title: L("4 Decide", "4 Rozhodnout"),
-      body: L(cols("<h2>4 Decide</h2>" + ul(["Show your four sketches to your partner", "Your partner picks one (or combines two)", "The user decides, not the designer"]), timer(60)),
-              cols("<h2>4 Rozhodnout</h2>" + ul(["Ukažte partnerovi svoje čtyři skici", "Partner vybere jednu (nebo spojí dvě)", "Rozhoduje uživatel, ne designér"]), timer(60))),
-      notes: notes(["This is the shortest step and the one teams skip. Make it sharp: one minute, the partner points.",
-                    "In a real project a team votes with dots on the sketches; here the partner is the whole jury."],
-                   ["Nejkratší krok, který týmy rády přeskočí. Udělejte ho ostrý: jedna minuta, partner ukáže prstem.",
-                    "V reálném projektu tým hlasuje body na skicách; tady je celou porotou partner."]) },
+    { id: "decide", min: 1, kicker: K.proc, title: L("4 Decide", "4 Rozhodnout"),
+      body: step("4 Decide", "4 Rozhodnout", ["Show your four sketches", "Your partner picks one (or combines two)", "The user decides, not the designer"], ["Ukažte své čtyři skici", "Partner vybere jednu (nebo spojí dvě)", "Rozhoduje uživatel, ne designér"], 60),
+      notes: notes(["The shortest step and the one teams skip. One minute, the partner points."], ["Nejkratší krok, který týmy rády přeskočí. Jedna minuta, partner ukáže prstem."]) },
 
-    { id: "proto", min: 5, kicker: K.proc, title: L("5 Prototype", "5 Prototypovat"),
-      body: L(cols("<h2>5 Prototype</h2>" + ul(["Make the chosen idea testable in 4 minutes", "Paper, cups, a pen, role play: anything", "It only has to survive 2 minutes of use"]), timer(240)),
-              cols("<h2>5 Prototypovat</h2>" + ul(["Za 4 minuty udělejte vybraný nápad vyzkoušitelný", "Papír, kelímky, tužka, hraní rolí: cokoli", "Stačí, aby vydržel 2 minuty používání"]), timer(240))),
-      notes: notes(["A prototype is a question you can hold. Show an example: a paper menu, a card with a QR code, a person who plays the ‘lunch assistant’.",
-                    "Call the time at 2 minutes and at 1 minute. Pairs that finish early write down what they want to learn from the test."],
-                   ["Prototyp je otázka, kterou lze držet v ruce. Ukažte příklad: papírové menu, kartu s QR kódem, člověka, který hraje „obědového asistenta“.",
-                    "Zavolejte čas ve 2 minutách a v 1 minutě. Dvojice, které skončí dřív, si zapíšou, co se chtějí z testu dozvědět."]) },
+    { id: "proto", min: 4, kicker: K.proc, title: L("5 Prototype", "5 Prototypovat"),
+      body: step("5 Prototype", "5 Prototypovat", ["Make it testable in 4 minutes", "Paper, cups, a pen, role play: anything", "It only has to survive 2 minutes of use"], ["Za 4 minuty to udělejte vyzkoušitelné", "Papír, kelímky, tužka, hraní rolí: cokoli", "Stačí 2 minuty používání"], 240),
+      notes: notes(["A prototype is a question you can hold. Examples: a paper menu, a card with a QR code, a person who plays the ‘lunch assistant’. Call the time at 2 minutes and 1 minute."],
+                   ["Prototyp je otázka, kterou lze držet v ruce. Příklady: papírové menu, karta s QR kódem, člověk, který hraje „obědového asistenta“. Zavolejte čas ve 2 minutách a v 1 minutě."]) },
 
-    { id: "validate", min: 5, kicker: K.proc, title: L("6 Validate", "6 Ověřit"),
-      body: L(cols("<h2>6 Validate</h2>" + ul(["Your partner tries your prototype", "You watch and stay silent", "Write down where they hesitate"]), timer(120)),
-              cols("<h2>6 Ověřit</h2>" + ul(["Partner vyzkouší váš prototyp", "Vy pozorujete a mlčíte", "Zapište si, kde zaváhal"]), timer(120))),
-      notes: notes(["Run twice, 2 minutes each, then 1 minute to write down what they would change. ‘Stay silent’ is hard; remind them: do not explain, do not help, just watch the hands and the face.",
-                    "This is the same rule as the silent playtest in the practice session later."],
-                   ["Spusťte dvakrát po 2 minutách, pak 1 minuta na zápis, co by změnili. „Mlčet“ je těžké; připomeňte: nevysvětlujte, nepomáhejte, jen sledujte ruce a obličej.",
-                    "Je to stejné pravidlo jako tiché testování v praktickém cvičení."]) },
+    { id: "validate", min: 4, kicker: K.proc, title: L("6 Validate", "6 Ověřit"),
+      body: step("6 Validate", "6 Ověřit", ["Your partner tries your prototype", "You watch and stay silent", "Write down where they hesitate"], ["Partner vyzkouší váš prototyp", "Vy pozorujete a mlčíte", "Zapište, kde zaváhal"], 120),
+      notes: notes(["Run twice, 2 minutes each. ‘Stay silent’ is hard: do not explain, do not help, watch hands and face. This is the same silent-host rule as in the practice."],
+                   ["Spusťte dvakrát po 2 minutách. „Mlčet“ je těžké: nevysvětlujte, nepomáhejte, sledujte ruce a obličej. Je to stejné pravidlo tichého hostitele jako v praktickém cvičení."]) },
 
     { id: "loop", min: 3, kicker: K.proc, title: L("Back to the loop", "Zpět do smyčky"),
       body: L(call("Who changed their mind after the test?"), call("Kdo po testu změnil názor?")),
-      notes: notes(["Hands up: who would now change the idea? Who learned that the problem was different from what they thought at step 2?",
-                    "Land it: 25 minutes, six steps, an idea tested on a real person. The sketches were cheap, so changing them is cheap. That is the whole point of the loop.",
-                    "Pairs keep their paper: it comes in handy in the practice."],
-                   ["Zvedněte ruku: kdo by teď nápad změnil? Kdo zjistil, že problém byl jiný, než si myslel v kroku 2?",
-                    "Zakončete: 25 minut, šest kroků, nápad vyzkoušený na skutečném člověku. Skici byly levné, takže jejich změna je levná. V tom je smysl smyčky.",
-                    "Dvojice si papíry nechají: hodí se v praktickém cvičení."]) },
+      notes: notes(["Hands up: who would now change the idea? Who learned that the problem was different from step 2? Land it: 25 minutes, six steps, an idea tested on a real person. Sketches were cheap, so changing them is cheap. That is the loop. Pairs keep their paper."],
+                   ["Zvedněte ruku: kdo by teď nápad změnil? Kdo zjistil, že problém byl jiný než v kroku 2? Zakončete: 25 minut, šest kroků, nápad vyzkoušený na skutečném člověku. Skici byly levné, takže jejich změna je levná. To je smyčka. Dvojice si papíry nechají."]) },
 
     { id: "stretch", min: 4, kicker: K.beyond, title: L("Stretch", "Protažení"),
       body: L('<h2>Stretch</h2><p>Four minutes. Stand up, talk, get water.</p>' + timer(240), '<h2>Protáhněte se</h2><p>Čtyři minuty. Vstaňte, popovídejte si, napijte se.</p>' + timer(240)),
-      notes: notes(["Real break. Move the next slide only when the clock is at zero. If time is short in the session, shorten it to two minutes rather than skipping it."],
-                   ["Skutečná pauza. Další slide spusťte, až když odpočet dojde na nulu. Pokud je hodina nabitá, zkraťte ji na dvě minuty, ale nevynechávejte ji."]) },
+      notes: notes(["A real break. Move on only when the clock is at zero. If the session is behind, shorten to two minutes rather than skip it."], ["Skutečná pauza. Pokračujte, až když odpočet dojde na nulu. Je-li lekce za plánem, zkraťte na dvě minuty, ale nevynechávejte ji."]) },
 
-    { id: "tour", min: 5, kicker: K.beyond, title: L("Seven kinds of interface", "Sedm druhů rozhraní"), render: tour,
-      notes: notes(["Go through the seven in a minute and ask for a show of hands for each: who used it this week? Voice and watches usually win, VR and ambient lose.",
-                    "Say it is a map, not a rule: real products mix kinds (a phone has voice, touch, haptics and gestures)."],
-                   ["Projděte sedm druhů za minutu a u každého se zeptejte na zvednutí ruky: kdo to tento týden použil? Obvykle vyhrávají hlas a hodinky, prohrávají VR a okolní rozhraní.",
-                    "Zdůrazněte, že jde o mapu, ne o pravidlo: skutečné produkty druhy míchají (telefon má hlas, dotyk, haptiku i gesta)."]) },
+    { id: "ex-intro", min: 3, kicker: K.beyond, title: L("Real examples", "Skutečné příklady"), render: examplesGrid,
+      notes: notes(["Do not say the word ‘kinds’ yet. Read the examples out, one or two words each, and ask for hands: who used this in the last week? Voice, watches and the ticket machine usually win, VR and ambient lose.",
+                    "Ask for one more example from the room that is not on the list; add it on the next slide’s board."],
+                   ["Zatím neříkejte slovo „druhy“. Přečtěte příklady nahlas, každý dvěma slovy, a ptejte se na ruce: kdo to použil tento týden? Obvykle vyhrávají hlas, hodinky a automat na jízdenky, prohrávají VR a okolní rozhraní.",
+                    "Zeptejte se na jeden další příklad z místnosti, který na seznamu není; přidáte ho na tabuli na dalším slidu."]) },
 
-    { id: "deal", min: 2, kicker: K.beyond, title: L("Deal the kinds", "Rozdání druhů"),
+    { id: "ex-group", min: 4, kicker: K.beyond, title: L("Group them", "Seskupte je"),
+      render: function (box, ctx) { return window.DeckBoard.mount(box, ctx, { key: "groups", seed: SEED, seedCols: 6, small: true }); },
+      notes: notes(["Now you group the 22 notes on the Surface: ask the room ‘what belongs together, and why?’ and drag the notes into groups. Draw a circle around a group with the pen and write its name on a note. Expect the room to find roughly these kinds: watches and wearables, special devices (ATM, ticket machine, self-checkout), VR and AR, voice, gesture, tangible (dials, figurines, mixing desk), ambient (light and glow). If the room finds a different split, use theirs and say where it differs.",
+                    "Tip: the same board is on the second computer too. A student can come to the Surface, or you can group from your seat."],
+                   ["Teď seskupíte 22 papírků na Surface: zeptejte se místnosti „co patří k sobě a proč?“ a přetahujte papírky do skupin. Perem kolem skupiny nakreslete kruh a napište její název na papírek. Čekejte zhruba tyto druhy: hodinky a nositelná zařízení, speciální zařízení (bankomat, automat na jízdenky, samoobslužná pokladna), VR a AR, hlas, gesta, hmatatelné (kolečka, figurky, mixážní pult), okolní (světlo a záře). Pokud místnost najde jiné členění, použijte její a řekněte, v čem se liší.",
+                    "Tip: stejná tabule je i na druhém počítači. Student může přijít k Surface, nebo můžete skupiny dělat ze svého místa."]) },
+
+    { id: "deal", min: 2, kicker: K.beyond, title: L("Your table’s kind", "Druh vašeho stolu"),
       render: function (box, ctx) {
-        return window.DeckWidgets.dealer(box, ctx, { key: "mvt-lecture", cards: window.UXModalities,
-          heading: L("Your table's interface", "Rozhraní vašeho stolu"), hint: L("Press the button for the first table", "Stiskněte tlačítko pro první stůl") });
+        return window.DeckWidgets.dealer(box, ctx, { key: "mvt-lecture", cards: window.UXModalities, heading: L("Your table’s kind", "Druh vašeho stolu"), hint: L("Press the button for the first table", "Stiskněte tlačítko pro první stůl") });
       },
-      notes: notes(["Press the button once per table, in the order of the tables. Seven kinds, so with 8 or more tables two share a kind. Tables read their card out loud.",
-                    "The list on the right is what the whole room sees: tables remember who has what, they watch each other perform later.",
-                    "No dealer? Write the seven names on paper and let tables draw."],
-                   ["Tlačítko stiskněte jednou za každý stůl v pořadí stolů. Druhů je sedm, takže při osmi a více stolech se dva dělí o jeden. Stoly svou kartu přečtou nahlas.",
-                    "Seznam vpravo vidí celá místnost: stoly si pamatují, kdo má co, protože se později pozorují.",
-                    "Bez dealeru? Napište sedm názvů na papír a nechte stoly losovat."]) },
+      notes: notes(["Press once per table, in table order. Seven kinds, six tables: one stays spare. This is the list from the grouping; if the room found a different split, let the tables pick a group from the board instead. Each table reads its card out loud and keeps its kind for the rest of the lecture and for the practice.",
+                    "Tell the tables: now think of one real product of your kind that someone at the table knows. You take it apart next."],
+                   ["Stiskněte jednou za každý stůl v pořadí stolů. Sedm druhů, šest stolů: jeden zůstane navíc. Je to seznam ze seskupování; pokud místnost našla jiné členění, nechte stoly vybrat skupinu z tabule. Každý stůl přečte svou kartu nahlas a drží si svůj druh po zbytek přednášky i v praktickém cvičení.",
+                    "Řekněte stolům: teď vymyslete jeden skutečný produkt svého druhu, který někdo u stolu zná. Hned ho rozebereme."]) },
 
-    { id: "task", min: 8, kicker: K.beyond, title: L("Wake someone at 7:00", "Vzbuďte někoho v 7:00"),
-      body: L(cols("<h2>Wake someone up at 7:00 tomorrow</h2><p>Using <b>only your table's kind</b>. No phone screen.</p>" + ul(["How do you set it?", "How do you know it worked?", "What happens when it goes wrong?"]), timer(360)),
-              cols("<h2>Vzbuďte někoho zítra v 7:00</h2><p>Jen s <b>druhem vašeho stolu</b>. Žádná obrazovka telefonu.</p>" + ul(["Jak se to nastaví?", "Jak poznáte, že to funguje?", "Co se stane, když se něco pokazí?"]), timer(360))),
-      notes: notes(["6 minutes of preparation, then each table shows a 45 to 60 second demo. Tables can invent a device of their kind (a watch that rings on the wrist, a camera that wakes you when you wave, a lamp that slowly turns on).",
-                    "Walk round. Ask: where is the feedback, and where would a stranger hesitate? Remind them to prepare something they can perform with their bodies and a few props, not to explain.",
-                    "Special devices is the odd one (an ATM that wakes you up?). Encourage the absurd: constraint is the exercise."],
-                   ["6 minut příprava, pak každý stůl předvede 45 až 60 sekund. Stoly si mohou vymyslet zařízení svého druhu (hodinky, které zazvoní na zápěstí, kamera, která vás vzbudí mávnutím, lampa, která pomalu rozsvítí).",
-                    "Projděte místností. Ptejte se: kde je zpětná vazba a kde by cizí člověk zaváhal? Připomeňte, ať připraví něco, co se dá zahrát tělem a pár rekvizitami, ne vysvětlit.",
-                    "Speciální zařízení je zvláštní případ (bankomat, který vás budí?). Povzbuzujte absurdní nápady: omezení je smyslem cvičení."]) },
+    { id: "autopsy", min: 7, kicker: K.beyond, title: L("Interface autopsy", "Pitva rozhraní"),
+      body: L(cols("<h2>Take it apart</h2><p>One real product of your kind. Four questions:</p>" + ol(["How do you start it?", "How do you know it worked?", "What happens when it goes wrong?", "Who is left out?"]), timer(420)),
+              cols("<h2>Rozeberte to</h2><p>Jeden skutečný produkt vašeho druhu. Čtyři otázky:</p>" + ol(["Jak ho spustíte?", "Jak poznáte, že to zafungovalo?", "Co se stane, když se něco pokazí?", "Kdo zůstane stranou?"]), timer(420))),
+      notes: notes(["Each table writes the name of its example at the top of a paper and answers the four questions in 6 minutes. The first three are the same fields as the interface card in the practice, on purpose.",
+                    "Starters if a table cannot think of one: watches (smartwatch, fitness band), special devices (ATM, ticket machine, self-checkout), VR and AR (a headset game, AR glasses), voice (smart speaker, car voice control), gesture (touchless tap, motion game), tangible (thermostat dial, mixing desk), ambient (a lamp that glows when mail comes). Walk round; prompt with ‘what would a stranger do first?’ when a table only describes the product."],
+                   ["Každý stůl napíše název svého příkladu nahoru na papír a za 6 minut odpoví na čtyři otázky. První tři jsou záměrně stejná pole jako karta rozhraní v praktickém cvičení.",
+                    "Nápověda, když stůl nic nevymyslí: hodinky (chytré hodinky, fitness náramek), speciální zařízení (bankomat, automat na jízdenky, samoobslužná pokladna), VR a AR (hra v headsetu, AR brýle), hlas (chytrý reproduktor, hlasové ovládání v autě), gesta (bezdotykový kohoutek, pohybová hra), hmatatelné (kolečko termostatu, mixážní pult), okolní (lampa, která svítí při nové poště). Procházejte místností; když stůl jen popisuje produkt, zeptejte se „co by udělal cizí člověk jako první?“"]) },
 
-    { id: "demos", min: 10, kicker: K.beyond, title: L("Demos", "Ukázky"),
-      body: L(cols("<h2>Demos</h2>" + ul(["Each table: 60 seconds on stage", "Everyone else: one thing gained, one thing lost", "Say it out loud, one sentence each"]), timer(60)),
-              cols("<h2>Ukázky</h2>" + ul(["Každý stůl: 60 sekund na pódiu", "Všichni ostatní: jedna věc získaná, jedna ztracená", "Řekněte to nahlas, jednou větou"]), timer(60))),
-      notes: notes(["Reset and start the 60 second clock for each table. Stop them at zero. Then ask one other table: what did we gain, what did we lose?",
-                    "Write short answers on the board in two columns, ‘gain’ and ‘lose’; the next slide builds on that list. With seven tables this block takes about ten minutes, so keep the pace."],
-                   ["Pro každý stůl odpočet znovu spusťte (Reset, Start) na 60 sekund. Na nule je zastavte. Pak se zeptejte jiného stolu: co jsme získali a co ztratili?",
-                    "Krátké odpovědi pište na tabuli do dvou sloupců, „získáno“ a „ztraceno“; další slide na tom staví. Při sedmi stolech tento blok trvá asi deset minut, držte tempo."]) },
+    { id: "autopsy-show", min: 8, kicker: K.beyond, title: L("Show and tell", "Ukázky"),
+      body: L(cols("<h2>One minute each</h2>" + ul(["Name your example", "One thing it does well", "One thing that fails or leaves someone out"]), timer(60)),
+              cols("<h2>Minuta pro každý stůl</h2>" + ul(["Řekněte, co jste rozebrali", "Jedna věc, kterou dělá dobře", "Jedna věc, která selhává nebo někoho vynechává"]), timer(60))),
+      notes: notes(["Reset and start the 60 second clock for each table. Stop them at zero. Others may ask one question. Write the failures and the people who are left out on a flipchart or the board; the next slide uses them.",
+                    "Six tables take about 7 minutes with changeovers."],
+                   ["Pro každý stůl odpočet vynulujte a spusťte na 60 sekund. Na nule je zastavte. Ostatní mohou položit jednu otázku. Selhání a lidi, kteří zůstali stranou, pište na flipchart nebo tabuli; další slide je použije.",
+                    "Šest stolů zabere i s přechody asi 7 minut."]) },
 
-    { id: "lessons", min: 5, kicker: K.beyond, title: L("Gained and lost", "Získáno a ztraceno"),
-      body: L(cols("<h3>Often gained</h3>" + ul(["Hands and eyes stay free", "Fits the moment and the place", "Feels natural"]), "<h3>Often lost</h3>" + ul(["Seeing what is possible", "Feedback: did it work?", "Undo and error recovery", "Privacy, and users who cannot see, hear or move the same way"])),
-              cols("<h3>Často získáme</h3>" + ul(["Ruce a oči zůstanou volné", "Sedí do situace a místa", "Působí přirozeně"]), "<h3>Často ztratíme</h3>" + ul(["Přehled o tom, co je možné", "Zpětnou vazbu: povedlo se?", "Vrácení kroku a nápravu chyb", "Soukromí a uživatele, kteří nevidí, neslyší nebo se nehýbou stejně"]))),
-      notes: notes(["Compare with the board list from the demos and tick what matches. Typical: voice loses privacy and error recovery, gesture loses feedback, ambient loses detail, watches lose input speed, tangible loses flexibility.",
-                    "Make the point that the loss is rarely in the idea, it is in the missing design: someone has to add the feedback that the screen used to give for free."],
-                   ["Porovnejte se seznamem z tabule, co z demonstrací sedí. Typicky: hlas ztrácí soukromí a nápravu chyb, gesta zpětnou vazbu, okolní rozhraní detail, hodinky rychlost zadávání, hmatatelné rozhraní flexibilitu.",
-                    "Zdůrazněte, že ztráta málokdy plyne z nápadu, spíš z chybějícího designu: někdo musí doplnit zpětnou vazbu, kterou obrazovka dávala zadarmo."]) },
+    { id: "debrief", min: 3, kicker: K.beyond, title: L("What we found", "Co jsme zjistili"),
+      render: function (box, ctx) { return window.DeckBoard.mount(box, ctx, { key: "debrief", heading: L("What works. What fails.", "Co funguje. Co selhává."), seed: [{ text: L("✓ works", "✓ funguje"), x: 20, y: 12, c: "hi" }, { text: L("✗ fails or leaves someone out", "✗ selhává nebo někoho vynechává"), x: 560, y: 12, c: "bad" }] }); },
+      notes: notes(["Sort what the tables said into the two columns on the board. Ask: what repeats across kinds? Typical: no feedback (did it work?), nothing to see so no way to know what is possible, errors that cannot be undone, people left out.",
+                    "Land it: the screen used to give feedback, choices and undo for free. When it goes, someone has to design them back in. That is what the practice is about."],
+                   ["Řekněte, co stoly řekly, a roztřiďte to do dvou sloupců na tabuli. Zeptejte se: co se opakuje napříč druhy? Typicky: žádná zpětná vazba (povedlo se?), nic k vidění, takže nevíte, co je možné, chyby, které nelze vzít zpět, vynechaní lidé.",
+                    "Zakončete: obrazovka dřív dávala zpětnou vazbu, nabídku i krok zpět zdarma. Když zmizí, někdo to musí navrhnout znovu. O tom je praktické cvičení."]) },
 
-    { id: "heur", min: 5, kicker: K.wrap, title: L("Ten heuristics", "Deset heuristik"),
-      body: { en: "<h2>Which one did your kind bend the most?</h2>" + tenList("en") + '<p class="dk-small">Each table picks one. Hands up when we read the list.</p>',
-              cs: "<h2>Kterou heuristiku váš druh nejvíc ohnul?</h2>" + tenList("cs") + '<p class="dk-small">Každý stůl vybere jednu. Při čtení seznamu zvedněte ruku.</p>' },
-      notes: notes(["The ten usability heuristics by Jakob Nielsen are not about screens, they are about people. Read the list, count hands per heuristic, and say the top two.",
-                    "Most likely: visibility of system status (did it work?), error prevention and recovery, recognition rather than recall (how do I know what I can say or do?)."],
-                   ["Deset heuristik použitelnosti Jakoba Nielsena není o obrazovkách, ale o lidech. Přečtěte seznam, spočítejte ruce u každé a řekněte první dvě.",
-                    "Nejspíš vyhrají: viditelnost stavu systému (povedlo se?), prevence chyb a náprava, rozpoznání místo vzpomínání (jak poznám, co mohu říct nebo udělat?)."]) },
+    { id: "ai", min: 5, kicker: K.wrap, title: L("Building is cheap now", "Stavět je dnes levné"),
+      body: L(cols("<h2>Building got cheap.</h2><h2>Being wrong did not.</h2>", ul(["An app takes minutes with AI", "A voice or chat has no menu to read", "So: what do you test, and with whom?"])),
+              cols("<h2>Stavění zlevnilo.</h2><h2>Omyl ne.</h2>", ul(["Aplikace vznikne s AI za minuty", "Hlas nebo chat nemá menu ke čtení", "Takže: co testujete a s kým?"]))),
+      notes: notes(["Ask: ‘Who built something with AI in the last month?’ Hands. ‘Who tested it with someone who did not build it?’ Fewer hands. Then show a chat or voice interface you like or dislike and ask: how does a new user know what it can do?",
+                    "Land it: the faster we can build, the more it matters to find out early whether anyone needs it and whether it works for them. Keep it to the one question; do not start a debate about AI."],
+                   ["Zeptejte se: „Kdo za poslední měsíc něco postavil s AI?“ Ruce. „Kdo to otestoval s někým, kdo to nestavěl?“ Méně rukou. Pak ukažte chat nebo hlasové rozhraní, které se vám líbí nebo nelíbí, a zeptejte se: jak nový uživatel pozná, co umí?",
+                    "Zakončete: čím rychleji umíme stavět, tím víc záleží na tom, abychom včas zjistili, zda to někdo potřebuje a zda mu to funguje. Držte se jedné otázky; nezačínejte debatu o AI."]) },
 
-    { id: "bridge", min: 2, kicker: K.wrap, title: L("Next: the practice", "Dál: praktické cvičení"),
-      body: L("<h2>Next: the redesign lab</h2>" + ul(["Teams of five", "A real, annoying thing", "One of today's interface kinds", "Understand, sketch, prototype, test"]),
-              "<h2>Dál: laboratoř přepracování</h2>" + ul(["Týmy po pěti", "Skutečná otravná věc", "Jeden z dnešních druhů rozhraní", "Pochopit, skicovat, prototypovat, testovat"])),
-      notes: notes(["One minute teaser, no instructions yet. Say when the practice starts, what to bring (nothing; paper and pens are provided) and that today’s paper with the interview notes is useful.",
-                    "Tell them the teams are formed at the start of the practice, by the card dealer."],
-                   ["Minutová upoutávka, zatím žádné instrukce. Řekněte, kdy cvičení začíná a co si vzít (nic, papír a fixy jsou k dispozici); dnešní papír s poznámkami z rozhovoru se hodí.",
-                    "Řekněte, že týmy se tvoří na začátku cvičení losem."]) },
+    { id: "access-a", min: 6, kicker: K.access, title: L("Close your eyes", "Zavřete oči"),
+      body: L(cols("<h2>Close your eyes</h2><p>I deal a card. Tell me its number.</p>", timer(300)),
+              cols("<h2>Zavřete oči</h2><p>Dám vám kartu. Řekněte mi její číslo.</p>", timer(300))),
+      notes: notes(["Everyone closes their eyes. You deal a card to each person (or each table, if you have fewer cards) and ask them to tell you its number. Mix normal playing cards with the cards from the game for blind players, so that the room feels the difference. Some will guess right, some will not, and some will quickly find how.",
+                    "Let them open their eyes for the reveal. Ask: which cards could you read? Why? What was different about them?",
+                    "Practical: decide beforehand how many cards you have and whether the room does it all at once or table by table."],
+                   ["Všichni zavřou oči. Každému člověku (nebo stolu, máte-li méně karet) dáte kartu a zeptáte se na její číslo. Smíchejte běžné hrací karty s kartami ze hry pro nevidomé, ať místnost pocítí rozdíl. Někdo uhádne, někdo ne, a někdo rychle přijde na to, jak na to.",
+                    "Při odhalení nechte otevřít oči. Zeptejte se: které karty jste uměli přečíst? Proč? V čem byly jiné?",
+                    "Prakticky: předem se rozhodněte, kolik karet máte a zda to místnost udělá naráz, nebo stůl po stole."]) },
 
-    { id: "end", min: 3, kicker: K.wrap, title: L("One thing to take away", "Co si odnesete"),
+    { id: "access-b", min: 2, kicker: K.access, title: L("The design behind it", "Design za tím"),
+      body: L("<h2>What did the design give you instead of sight?</h2>" + ul(["Which cards could you read, and why?", "Who else does an app leave out?"]),
+              "<h2>Co vám design dal místo zraku?</h2>" + ul(["Které karty jste uměli přečíst a proč?", "Koho ještě aplikace vynechává?"])),
+      notes: notes(["Discuss the design behind the game’s cards: what carries the number when sight is gone (touch, shape, texture)? Then turn it around: which parts of an app, a ticket machine or a voice assistant would be impossible for a blind user, a deaf user, someone with a tremor? Link back to the fourth autopsy question: who is left out?"],
+                   ["Probereme design karet ze hry: co nese číslo, když zmizí zrak (hmat, tvar, struktura)? Pak to otočte: které části aplikace, automatu na jízdenky nebo hlasového asistenta by byly nemožné pro nevidomého, neslyšícího, někoho s třesem rukou? Navažte na čtvrtou otázku pitvy: kdo zůstane stranou?"]) },
+
+    { id: "bridge", min: 2, kicker: K.wrap, title: L("Hand in your note, then the break", "Odevzdejte poznámku, pak pauza"),
+      body: L("<h2>Next: the redesign lab</h2>" + ul(["Hand in your client note", "A short break", "Then you design for a real client, and test it"]),
+              "<h2>Dál: laboratoř přepracování</h2>" + ul(["Odevzdejte poznámku klienta", "Krátká pauza", "Pak navrhujete pro skutečného klienta a testujete"])),
+      notes: notes(["Collect the client notes now. In the break sort them into piles by table number: the team at table N will get the notes written at table N−1. Check that every note has the device or service, what annoys the person, and the thing they try to do; those are the brief.",
+                    "Tell the room when the practice starts."],
+                   ["Vyberte poznámky klientů. O přestávce je roztřiďte do hromádek podle čísla stolu: tým u stolu N dostane poznámky napsané u stolu N−1. Zkontrolujte, že každá obsahuje zařízení nebo službu, co člověka štve a co se snaží udělat; to je zadání.",
+                    "Řekněte místnosti, kdy cvičení začíná."]) },
+
+    { id: "end", min: 2, kicker: K.wrap, title: L("One thing to take away", "Co si odnesete"),
       body: L(call("One sentence: what will you do differently when you design something?"), call("Jedna věta: co uděláte jinak, až budete něco navrhovat?")),
-      notes: notes(["Everybody writes one sentence on a sticky note or the back of today’s paper; those who want read it. Ask for questions. Thank the room.",
-                    "Collect the notes at the door if you want feedback for the next year (no names on them)."],
-                   ["Každý napíše jednu větu na lepicí papírek nebo na zadní stranu dnešního papíru; kdo chce, přečte ji. Zeptejte se na otázky. Poděkujte.",
-                    "Chcete-li zpětnou vazbu pro příští rok, papírky vyberte u dveří (bez jmen)."]) }
+      notes: notes(["Each student writes one sentence on the back of today’s paper; those who want read it. Ask for questions. Thank the room. Hand in the client note on the way out."],
+                   ["Každý student napíše jednu větu na zadní stranu dnešního papíru; kdo chce, přečte ji. Zeptejte se na otázky. Poděkujte. Poznámku klienta odevzdají při odchodu."]) }
   ];
 })();

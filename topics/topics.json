@@ -89,11 +89,11 @@
       "type": "workshop",
       "category": "UX",
       "course": "BI-MVT",
-      "tags": ["ux", "design-process", "prototyping", "creative-tech"],
+      "tags": ["ux", "design-process", "prototyping", "ai", "creative-tech"],
       "languages": ["en", "cs"],
       "level": "Intro",
-      "status": "First version, Nov 2026",
-      "description": "90-minute practice in two rounds. Teams of five redesign a real campus or everyday thing for an interface that is not a screen (voice, gesture, tangible, VR, watch and more), test it silently with strangers, then rebuild it for a second kind. Bilingual facilitation deck with timers and card dealer, plus a small print kit.",
+      "status": "Second version, Nov 2026",
+      "description": "90-minute practice in two rounds. Teams of five design for a real client, a student from the table before them, using an interface kind that is not a screen. They test with silent hosts, improve their own prototype (paper or an AI tool) and test again, then debrief. Czech and English facilitation deck with timers, plus a print kit.",
       "resources": [
         {
           "label": "Open the facilitation deck",
@@ -112,11 +112,11 @@
       "type": "lecture",
       "category": "UX",
       "course": "BI-MVT",
-      "tags": ["ux", "design-process", "prototyping", "creative-tech"],
+      "tags": ["ux", "design-process", "prototyping", "accessibility", "creative-tech"],
       "languages": ["en", "cs"],
       "level": "Intro",
-      "status": "First version, Nov 2026",
-      "description": "Interactive 90-minute lecture on UX, the design process and interfaces without a screen. Short talks alternate with table tasks, a six-step design speed-run in pairs and a demo round with voice, gesture, VR and other interface kinds. Bilingual slides with presenter view and timers.",
+      "status": "Second version, Nov 2026",
+      "description": "Interactive 90-minute lecture on UX, the design process and interfaces without a screen. A touch sorting game, a design speed-run in pairs, 22 real examples grouped on a whiteboard that can be written on from a second computer, an interface autopsy per table, and an eyes-closed accessibility game. Czech and English slides with presenter view and timers.",
       "resources": [
         {
           "label": "Open the slides",

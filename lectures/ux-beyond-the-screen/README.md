@@ -3,42 +3,44 @@ title: "BI-MVT: UX beyond the screen"
 type: lecture
 category: UX
 course: BI-MVT
-tags: [ux, design-process, prototyping, creative-tech]
+tags: [ux, design-process, prototyping, accessibility, creative-tech]
 languages: [en, cs]
 level: Intro
-status: First version, Nov 2026
-description: Interactive 90-minute lecture on UX, the design process and interfaces without a screen. Short talks alternate with table tasks, a six-step design speed-run in pairs and a demo round with voice, gesture, VR and other interface kinds. Bilingual slides with presenter view and timers.
+status: Second version, Nov 2026
+description: Interactive 90-minute lecture on UX, the design process and interfaces without a screen. A touch sorting game, a design speed-run in pairs, 22 real examples grouped on a whiteboard that can be written on from a second computer, an interface autopsy per table, and an eyes-closed accessibility game. Czech and English slides with presenter view and timers.
 open: ./
 open_label: Open the slides
 ---
 
 # BI-MVT: UX beyond the screen
 
-The lecture half of the UX session in BI-MVT (FIT ČVUT), built to be interactive: no talk block is
-longer than about eight minutes, and about every ten minutes the room does something. It covers what
-UX is, a six-step design process the students run themselves in 25 minutes, and interfaces that are not
-a classic screen. It is followed by the practice, [`workshops/redesign-lab`](../../workshops/redesign-lab/).
+The lecture half of the UX session in BI-MVT (FIT ČVUT). It is built to be interactive: about every ten minutes the
+room does something and no talk block is longer than a few minutes. It covers what UX is, a six-step design process the
+students run themselves in about 25 minutes, interfaces that are not a classic screen (the room finds the kinds itself,
+from real examples), who an interface leaves out, and why testing matters more now that building is cheap. It is followed,
+after a short break, by the practice [`workshops/redesign-lab`](../../workshops/redesign-lab/).
 
-Slot: 90 minutes, about 30 students at tables. Language of the materials: English and Czech
-in the same deck (switch with `L`).
+Slot: 90 minutes, about 30 students at six tables, with a short break before the practice. Language of the materials:
+Czech and English in the same deck (Czech is the default, switch with `L`).
 
 ## The plan
 
 | Min | Slide | What the room does |
 | --- | --- | --- |
-| 1 | Title | Hears the deal: something to do every 10 minutes |
-| 6 | Room safari | Pairs find one good and one annoying thing in the room |
-| 4 + 4 | UI, UX or both? | Tables vote on five statements, then see the picture |
-| 3 | Six steps, one loop | Sees the process |
-| 1 + 5 + 3 + 4 + 2 + 5 + 5 | Understand, define, sketch, decide, prototype, validate | Pairs design a better school lunch for each other, with a clock for each step |
-| 3 | Back to the loop | Who changed their mind after the test? |
-| 4 | Stretch | A real break |
-| 5 + 2 | Seven kinds of interface, deal | Hands up for what they used this week; each table gets one kind |
-| 8 + 10 | Wake someone at 7:00, demos | Tables prepare a 60 second demo using only their kind; the room names one gain and one loss |
-| 5 | Gained and lost | Compares the board list with the typical gains and losses |
-| 5 + 2 + 3 | Ten heuristics, next, take-away | Tables pick the heuristic their kind bent most; one sentence to take away |
+| 1 | Title | Hears the deal: something to do every ten minutes |
+| 3 + 2 | Day safari, whiteboard | Pairs walk through their day, find one thing that worked and one that annoyed them, and each writes the annoying one on a client note. Words go on the whiteboard |
+| 1 + 7 + 2 | UI or UX? The class decides | A touch sorting game on six statements. Tables vote, a card is dragged to a zone, the answer is revealed. Then the picture of service, UX and UI |
+| 3 + 2 | Six steps, pick a brief | The process; each pair picks one of three small briefs (lunch, waking up, getting to school) |
+| 4 + 2 + 3 + 1 + 4 + 4 + 3 | Understand, define, sketch, decide, prototype, validate, back to the loop | Pairs design for each other, a clock for each step, ending with who changed their mind |
+| 4 | Stretch | A real break with a clock |
+| 3 + 4 + 2 | Real examples, group them, deal | 22 examples of non-screen interfaces; hands up for those used; the presenter groups them on the whiteboard; each table is dealt one of seven kinds |
+| 7 + 8 | Interface autopsy, show and tell | Each table takes apart a real product of its kind with four questions, then one minute each |
+| 3 | What we found | What works and what fails across kinds, on the whiteboard |
+| 5 | Building is cheap now | Who built with AI, who tested it? Voice and chat interfaces have no menu |
+| 6 + 2 | Close your eyes, the design behind it | Cards from a game for blind players are mixed with normal cards and dealt to students with closed eyes. Discussion of the design behind them |
+| 2 + 2 | Hand in your note, one thing to take away | Client notes are collected and sorted by table in the break |
 
-The minutes in `content.js` add up to 90. The presenter view shows the plan clock: ahead or behind.
+The minutes in `content.js` add up to 90. The presenter view shows the plan clock, ahead or behind.
 
 ## What is here
 
@@ -46,36 +48,54 @@ The minutes in `content.js` add up to 90. The presenter view shows the plan cloc
 | --- | --- |
 | `README.md` | This page |
 | `index.html` | Opens the deck with the shared slide engine |
-| `content.js` | All the words: slides, minutes, speaker notes, English and Czech |
-| `../../shared/deck/widgets.js` | The card dealer used on the "deal" slide |
+| `content.js` | All the words: slides, minutes, speaker notes, in both languages, plus the 22 examples and the six sorting statements |
+| `../../shared/deck/widgets.js` | The card dealer and the touch sorting game |
+| `../../shared/deck/board.js`, `board.html` | The whiteboard, and the page for a second computer |
 | `../../shared/deck/modalities.js` | The seven interface kinds (shared with the redesign lab) |
 
 ## Using it
 
-Open the page (`./`) from the published site or a local web server (`python3 -m http.server` in the repo
-root, then `http://localhost:8000/lectures/ux-beyond-the-screen/`). Add `#presenter` for the presenter view:
-notes, next slide, timer, plan clock and a button that opens the projector window. Keys: arrows, space and
-page keys move, `Home` and `End` jump, `F` is fullscreen, `L` switches language. See `shared/deck/README.md`.
+Open the page (`./`) from the published site or any local web server (`python3 -m http.server` in the repo root, then
+`http://localhost:8000/lectures/ux-beyond-the-screen/`). Add `#presenter` for the presenter view: notes, next slide, timer,
+plan clock and a button that opens the projector window. Keys: arrows, space and page keys move, `Home` and `End` jump,
+`F` is fullscreen, `L` switches language. See `shared/deck/README.md`.
 
-In the demo round and the card dealer the projector window follows the presenter window.
+**Touch screen.** The deck is meant to run on a touch device such as a Surface. The sorting game, the whiteboard and
+the dealer work with touch, pen or mouse. The projector window and the presenter window follow each other, and the game
+and the whiteboard can be used in either.
+
+**Whiteboard from a second computer.** On a whiteboard slide press "Pair another computer". Choose "Show a code", and on the
+other computer open the page it shows (`shared/deck/board.html`), choose "Enter a code" and paste. That computer then shows
+an answer code, which you paste back and "Connect". Each code is about 570 characters, so send it through any chat or
+notes app. There is no server: the two computers connect directly (WebRTC). A public STUN address is asked only to find
+the route, so it needs internet and a network that does not block peer connections. The drawing stays in the browser
+for 12 hours.
 
 ## Materials
 
-For 30 students at 6 or 7 tables:
+For 30 students at 6 tables:
 
-- A4 paper, about 10 sheets per table (sketches and prototypes), a few pens per table.
-- Sticky notes for the last slide (optional, the back of a sheet works).
-- A projector and a laptop; a visible clock or the presenter view for the time.
-- Nothing needs printing.
+- A4 paper, about 10 sheets per table, a few pens per table.
+- Client notes, 30 slips: `../../workshops/redesign-lab/print/client-note-slips.pdf`, 3 copies of the page.
+- The cards from the game for blind players, mixed with normal playing cards (as many as students, or one per table).
+- A touch device with the deck, a projector, optionally a second computer for the whiteboard.
 
 ## Editing it
 
 All content is in `content.js`; `L(en, cs)` keeps the two languages of a line together. After an edit run
 `python3 scripts/check.py`, `node scripts/audit_slides.js lectures/ux-beyond-the-screen` and click through both languages.
 
+## History
+
+- 2026-11, first version: a short talk-and-task lecture with a "wake someone at 7:00" demo.
+- 2026-11, second version, from the first review: a touch game instead of a talk on UI and UX, examples first then kinds,
+  an interface autopsy instead of the demo, an AI block, the accessibility game, a whiteboard, Czech first. The ten
+  heuristics and the "gained and lost" block were dropped.
+
 ## Known limits
 
 - The Czech text has not been read by another Czech speaker.
-- The seven interface kinds use emoji, which look different on different systems.
+- The whiteboard pairing is tested between two browsers on one machine, not on a school network.
+- The accessibility block depends on the cards of the game, which are not in the repository.
 - Expert definitions are paraphrased, not quoted.
-- The practice is [`workshops/redesign-lab`](../../workshops/redesign-lab/); the lecture ends by pointing to it.
+- The 22 examples are listed with emoji and names, without pictures.
