@@ -102,7 +102,7 @@
     box.appendChild(pool); box.appendChild(zrow); box.appendChild(fb);
     var zbox = {};
     zones.forEach(function (z) {
-      var zb = el("div", "dk-sort-zone"); zb.dataset.zone = z.id; zb.style.cssText = "border:4px solid var(--stage-hi);border-radius:18px;padding:10px;min-height:150px;display:flex;flex-direction:column;gap:8px";
+      var zb = el("div", "dk-sort-zone"); zb.dataset.zone = z.id; zb.style.cssText = "border:4px solid var(--stage-hi);border-radius:18px;padding:8px;min-height:104px;display:flex;flex-direction:column;gap:8px";
       var lab = el("button", "", pick(z.label, lang)); lab.type = "button"; lab.style.cssText = "align-self:stretch;text-align:center;font-size:30px";
       lab.addEventListener("click", function () { if (sel != null) place(sel, z.id); });
       var list = el("div", ""); list.style.cssText = "display:flex;flex-direction:column;gap:8px";
@@ -127,7 +127,7 @@
       var done = st.revealed.indexOf(c.id) >= 0, ok = st.placed[c.id] === c.answer;
       var b = el("div", "", pick(c.text, lang)); b.dataset.card = c.id;
       var col = done ? (ok ? "var(--stage-hi)" : "var(--stage-bad)") : (sel === c.id ? "var(--stage-hi)" : "var(--stage-dim)");
-      b.style.cssText = "font-size:26px;line-height:1.15;padding:10px 16px;border:3px solid " + col + ";border-radius:14px;cursor:grab;touch-action:none;user-select:none;background:color-mix(in srgb, var(--stage-fg) 8%, var(--stage));position:relative";
+      b.style.cssText = "font-size:23px;line-height:1.1;padding:7px 14px;border:3px solid " + col + ";border-radius:14px;cursor:grab;touch-action:none;user-select:none;background:color-mix(in srgb, var(--stage-fg) 8%, var(--stage));position:relative";
       if (done) b.textContent = (ok ? "✓ " : "✗ ") + pick(c.text, lang);
       if (done || ctx.preview) { b.style.cursor = "default"; return b; }
       var x0 = null, y0 = null, moved = false, scale = 1;
@@ -264,5 +264,74 @@
     box.appendChild(wrap);
   }
 
-  window.DeckWidgets = { dealer: dealer, sorter: sorter, voter: voter, readVotes: readVotes, printList: printList, shuffle: shuffle, pick: pick };
+  /* dotVote: dot voting for feedback on the blocks of a session, on a touch screen. Two kinds of dot: green (most useful) and red (cut).
+   * The student picks the kind with a button, then taps a block: a dot of that kind is added. Counts and dots stay in this browser
+   * (12 hours); "Copy results" puts them on the clipboard as text. Every window of the deck follows the others. Anonymous, nothing is sent.
+   * opts.key, opts.heading, opts.hint {en,cs}, opts.items [{ id, label:{en,cs}, min }] */
+  function dotVote(box, ctx, opts) {
+    var lang = ctx.lang === "cs" ? "cs" : "en", items = opts.items, key = "dk-dots:" + opts.key;
+    var T = lang === "cs" ? { good: "✓ Nejužitečnější", bad: "✗ Vyřadit", undo: "Zpět", reset: "Znovu", sure: "Opravdu?", copy: "Kopírovat výsledky", copied: "Zkopírováno", min: "min", total: "Hlasů" }
+                          : { good: "✓ Most useful", bad: "✗ Cut it", undo: "Undo", reset: "Reset", sure: "Sure?", copy: "Copy results", copied: "Copied", min: "min", total: "Votes" };
+    var st = { g: {}, r: {}, last: [], mode: "g" };
+    if (!ctx.preview) { var sv = readDeal(key, true); if (sv && sv.g) st = sv; }
+    var bc = null; if (!ctx.preview) { try { bc = new BroadcastChannel(key); } catch (e) {} }
+    function save() {
+      if (ctx.preview) return;
+      try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), st: st, dealt: [], pile: [] })); } catch (e) {}
+      if (bc) try { bc.postMessage({ st: st }); } catch (e) {}
+    }
+    if (opts.heading) box.appendChild(el("h2", "", pick(opts.heading, lang)));
+    var top = el("div", "dk-row"); top.style.cssText = "margin:4px 0 8px;gap:12px;align-items:center";
+    var bGood = el("button", "", T.good), bBad = el("button", "", T.bad), bUndo = el("button", "", T.undo), bReset = el("button", "", T.reset), bCopy = el("button", "", T.copy);
+    bGood.id = "dots-good"; bBad.id = "dots-bad"; bUndo.id = "dots-undo"; bReset.id = "dots-reset"; bCopy.id = "dots-copy";
+    [bGood, bBad, bUndo, bReset, bCopy].forEach(function (b) { b.style.cssText = "font-size:23px;padding:4px 18px"; });
+    var hint = el("span", "dk-small", pick(opts.hint, lang)); hint.style.cssText = "flex:1 1 100%;font-size:22px";
+    if (!ctx.preview) { [bGood, bBad, bUndo, bReset, bCopy].forEach(function (b) { top.appendChild(b); }); }
+    top.appendChild(hint);
+    var grid = el("div", ""); grid.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(" + Math.ceil(items.length / 2) + ",auto);gap:8px 16px;flex-shrink:0";
+    box.appendChild(top); box.appendChild(grid);
+    var rows = {};
+    items.forEach(function (it) {
+      var c = el("div", ""); c.dataset.dot = it.id;
+      c.style.cssText = "border:3px solid var(--stage-dim);border-radius:12px;padding:4px 12px;display:grid;gap:3px;cursor:pointer;touch-action:manipulation;user-select:none;background:color-mix(in srgb,var(--stage-fg) 7%,var(--stage));min-height:54px;align-content:start";
+      var l = el("div", "", pick(it.label, lang) + (it.min ? "  ·  " + it.min + " " + T.min : "")); l.style.cssText = "font-size:21px;line-height:1.1";
+      var d = el("div", ""); d.style.cssText = "display:flex;flex-wrap:wrap;gap:4px;min-height:22px;align-items:center";
+      c.appendChild(l); c.appendChild(d); grid.appendChild(c); rows[it.id] = { c: c, d: d };
+      if (!ctx.preview) c.addEventListener("click", function () {
+        var k = st.mode === "r" ? "r" : "g"; st[k][it.id] = (st[k][it.id] || 0) + 1; st.last.push(k + ":" + it.id); save(); draw();
+        try { c.animate([{ transform: "scale(1)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 200 }); } catch (e) {}
+      });
+    });
+    function dots(n, color) { var f = document.createDocumentFragment(), show = Math.min(n, 14); for (var i = 0; i < show; i++) { var o = el("span", ""); o.style.cssText = "width:18px;height:18px;border-radius:50%;background:" + color + ";display:inline-block"; f.appendChild(o); } if (n > show) { var m = el("span", "", "+" + (n - show)); m.style.cssText = "font-size:18px;color:" + color; f.appendChild(m); } return f; }
+    function draw() {
+      var tot = 0;
+      items.forEach(function (it) {
+        var g = st.g[it.id] || 0, r = st.r[it.id] || 0, d = rows[it.id].d; tot += g + r; d.textContent = "";
+        d.appendChild(dots(g, "#7fd8a0")); if (g && r) { var sp = el("span", ""); sp.style.width = "14px"; d.appendChild(sp); } d.appendChild(dots(r, "var(--stage-bad)"));
+      });
+      bGood.setAttribute("aria-pressed", String(st.mode !== "r")); bBad.setAttribute("aria-pressed", String(st.mode === "r"));
+      bGood.style.background = st.mode !== "r" ? "#7fd8a0" : "transparent"; bGood.style.color = st.mode !== "r" ? "#0b2a30" : ""; bGood.style.borderColor = "#7fd8a0";
+      bBad.style.background = st.mode === "r" ? "var(--stage-bad)" : "transparent"; bBad.style.color = st.mode === "r" ? "#0b2a30" : ""; bBad.style.borderColor = "var(--stage-bad)";
+      bUndo.disabled = !st.last.length; hint.firstChild && (hint.textContent = pick(opts.hint, lang) + "   (" + T.total + ": " + tot + ")");
+    }
+    bGood.addEventListener("click", function () { st.mode = "g"; save(); draw(); });
+    bBad.addEventListener("click", function () { st.mode = "r"; save(); draw(); });
+    bUndo.addEventListener("click", function () { var x = st.last.pop(); if (x) { var p = x.split(":"), k = p[0], id = p.slice(1).join(":"); st[k][id] = Math.max(0, (st[k][id] || 0) - 1); save(); draw(); } });
+    var sureT = null;
+    bReset.addEventListener("click", function () {
+      if (bReset.dataset.sure) { clearTimeout(sureT); delete bReset.dataset.sure; bReset.textContent = T.reset; st = { g: {}, r: {}, last: [], mode: st.mode }; save(); draw(); }
+      else { bReset.dataset.sure = "1"; bReset.textContent = T.sure; sureT = setTimeout(function () { delete bReset.dataset.sure; bReset.textContent = T.reset; }, 3000); }
+    });
+    bCopy.addEventListener("click", function () {
+      var text = items.map(function (it) { return pick(it.label, lang) + ": ✓ " + (st.g[it.id] || 0) + "  ✗ " + (st.r[it.id] || 0); }).join("\n");
+      var done = function () { bCopy.textContent = T.copied; setTimeout(function () { bCopy.textContent = T.copy; }, 1500); };
+      try { navigator.clipboard.writeText(text).then(done, function () { var ta = el("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} ta.remove(); }); } catch (e) {}
+    });
+    if (bc) bc.onmessage = function (m) { if (m.data && m.data.st) { st = m.data.st; draw(); } };
+    hint.textContent = pick(opts.hint, lang);
+    draw();
+    return function () { clearTimeout(sureT); if (bc) bc.close(); };
+  }
+
+  window.DeckWidgets = { dealer: dealer, sorter: sorter, voter: voter, readVotes: readVotes, printList: printList, dotVote: dotVote, shuffle: shuffle, pick: pick };
 })();
